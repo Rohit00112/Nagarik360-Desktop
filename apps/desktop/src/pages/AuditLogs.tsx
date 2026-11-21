@@ -3,7 +3,6 @@ import { Search, RefreshCw, Calendar, UserCheck, Shield, FileText, CheckCircle2 
 import { AuditLog } from '../lib/types';
 import { fetchAuditLogs } from '../lib/api';
 import { useLanguage } from '../context/LanguageContext';
-import { PageWatermark } from '../components/common/PageWatermark';
 
 export const AuditLogs: React.FC = () => {
   const { language, t, formatNum, formatDate } = useLanguage();
@@ -254,11 +253,9 @@ export const AuditLogs: React.FC = () => {
         </div>
       </div>
 
-      {/* Table with Security Watermark */}
+      {/* Table */}
       <div className="bg-white rounded-lg border border-police-200/90 shadow-xs overflow-hidden relative">
-        <div className="overflow-x-auto relative min-h-[360px]">
-          <PageWatermark size="w-80 h-80" />
-
+        <div className="overflow-x-auto relative">
           <table className="w-full text-left text-xs border-collapse relative z-10 bg-transparent">
             <thead className="bg-police-100/90 text-police-950 font-bold border-b border-police-200">
               <tr>

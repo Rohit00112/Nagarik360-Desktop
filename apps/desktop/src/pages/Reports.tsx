@@ -3,7 +3,6 @@ import { Printer, RefreshCw } from 'lucide-react';
 import { fetchVisitors, fetchReportSummary, ReportSummary } from '../lib/api';
 import { VisitorEntry } from '../lib/types';
 import { useLanguage } from '../context/LanguageContext';
-import { PageWatermark } from '../components/common/PageWatermark';
 
 export const Reports: React.FC = () => {
   const { language, t, formatNum } = useLanguage();
@@ -40,8 +39,7 @@ export const Reports: React.FC = () => {
   ];
 
   return (
-    <div className="p-6 max-w-7xl mx-auto space-y-6 font-sans relative min-h-[600px]">
-      <PageWatermark />
+    <div className="p-6 max-w-7xl mx-auto space-y-6 font-sans">
       {/* Header */}
       <div className="pb-4 border-b border-zinc-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>

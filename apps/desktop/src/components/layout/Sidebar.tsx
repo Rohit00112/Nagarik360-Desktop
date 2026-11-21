@@ -152,7 +152,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     <aside 
       className={`${
         isCollapsed ? 'w-16' : 'w-56'
-      } bg-white text-zinc-800 flex flex-col justify-between shrink-0 select-none border-r border-police-200 transition-all duration-200 ease-in-out relative z-20 font-sans shadow-xs`}
+      } bg-white text-zinc-800 flex flex-col justify-between shrink-0 select-none border-r border-police-200 transition-all duration-200 ease-in-out relative z-30 font-sans shadow-xs`}
     >
       <div className="overflow-y-auto py-3 scrollbar-none">
         {navGroups.map((group, gIdx) => (

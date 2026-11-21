@@ -11,7 +11,6 @@ import {
 import { CaseRequest } from '../lib/types';
 import { fetchRequests, updateCaseRequest } from '../lib/api';
 import { useLanguage } from '../context/LanguageContext';
-import { PageWatermark } from '../components/common/PageWatermark';
 
 export const Requests: React.FC = () => {
   const { language, t, formatNum } = useLanguage();
@@ -91,8 +90,7 @@ export const Requests: React.FC = () => {
   });
 
   return (
-    <div className="p-6 max-w-7xl mx-auto space-y-6 font-sans relative min-h-[600px]">
-      <PageWatermark />
+    <div className="p-6 max-w-7xl mx-auto space-y-6 font-sans">
       {/* Title */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-zinc-200">
         <div>

@@ -15,7 +15,6 @@ import {
 import { VisitorEntry } from '../lib/types';
 import { fetchVisitors, updateVisitor } from '../lib/api';
 import { useLanguage } from '../context/LanguageContext';
-import { PageWatermark } from '../components/common/PageWatermark';
 
 export const Visitors: React.FC = () => {
   const { language, t, formatNum, formatDate } = useLanguage();
@@ -352,11 +351,9 @@ export const Visitors: React.FC = () => {
         </div>
       </div>
 
-      {/* 14-Column Precision Physical Ledger Table with Security Watermark */}
+      {/* 14-Column Precision Physical Ledger Table */}
       <div className="bg-white rounded-lg border border-police-200/90 shadow-xs overflow-hidden relative">
-        <div className="overflow-x-auto max-h-[70vh] relative min-h-[420px]">
-          <PageWatermark size="w-96 h-96" />
-
+        <div className="overflow-x-auto max-h-[70vh] relative">
           <table className="w-full text-left text-xs border-collapse relative z-10 bg-transparent">
             {/* Sticky Header */}
             <thead className="bg-police-50/90 text-police-950 font-bold border-b border-police-200 sticky top-0 z-20 shadow-xs">

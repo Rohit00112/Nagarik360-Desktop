@@ -89,6 +89,25 @@ const MainApp: React.FC = () => {
           isCollapsed={isSidebarCollapsed}
           onToggleCollapse={() => setIsSidebarCollapsed(prev => !prev)}
         />
+        
+        {/* Stationary Central Nepal Police Security Watermark (Stuck at the center of the screen, does not move on scroll) */}
+        <div 
+          className="fixed pointer-events-none select-none flex items-center justify-center z-20 overflow-hidden"
+          style={{
+            top: '4rem',
+            left: isSidebarCollapsed ? '4rem' : '14rem',
+            right: 0,
+            bottom: 0,
+          }}
+          aria-hidden="true"
+        >
+          <img 
+            src="/logo.png" 
+            alt="Nepal Police Security Watermark" 
+            className="w-[440px] h-[440px] max-w-[55vw] max-h-[55vh] object-contain opacity-[0.05] pointer-events-none"
+          />
+        </div>
+
         <main className="flex-1 overflow-y-auto bg-police-50/60 transition-all duration-300 relative min-h-full">
           {renderContent()}
         </main>

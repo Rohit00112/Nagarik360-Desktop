@@ -12,7 +12,6 @@ import { VisitorEntry } from '../lib/types';
 import { fetchVisitors, updateVisitor } from '../lib/api';
 import { useLanguage } from '../context/LanguageContext';
 import { NavTab } from '../components/layout/Sidebar';
-import { PageWatermark } from '../components/common/PageWatermark';
 
 interface DashboardProps {
   onNavigate: (tab: NavTab) => void;
@@ -262,10 +261,8 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
           </div>
         </div>
 
-        {/* Live Ledger Table with Subtle Security Watermark */}
-        <div className="overflow-x-auto relative min-h-[380px]">
-          <PageWatermark size="w-80 h-80" />
-
+        {/* Live Ledger Table */}
+        <div className="overflow-x-auto relative">
           <table className="w-full text-left text-xs border-collapse relative z-10 bg-transparent">
             <thead className="bg-police-100/90 text-police-950 font-bold border-b border-police-200">
               <tr>

@@ -3,7 +3,6 @@ import { Search, Phone, Mail, RefreshCw, Users } from 'lucide-react';
 import { Officer } from '../lib/types';
 import { fetchOfficers } from '../lib/api';
 import { useLanguage } from '../context/LanguageContext';
-import { PageWatermark } from '../components/common/PageWatermark';
 
 export const Officers: React.FC = () => {
   const { language, t, formatNum } = useLanguage();
@@ -33,8 +32,7 @@ export const Officers: React.FC = () => {
   });
 
   return (
-    <div className="p-6 max-w-7xl mx-auto space-y-6 font-sans relative min-h-[600px]">
-      <PageWatermark />
+    <div className="p-6 max-w-7xl mx-auto space-y-6 font-sans">
       {/* Title & Toolbar */}
       <div className="pb-4 border-b border-zinc-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
