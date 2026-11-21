@@ -99,30 +99,30 @@ export const FollowUps: React.FC = () => {
         <div className="flex items-center gap-1.5 text-xs font-medium">
           <button
             onClick={() => setStatusFilter('all')}
-            className={`px-3 py-1.5 rounded transition ${
+            className={`px-3 py-1.5 rounded-md transition font-semibold ${
               statusFilter === 'all'
-                ? 'bg-police-700 text-white font-medium shadow-xs'
-                : 'bg-white border border-zinc-200 text-zinc-600 hover:bg-police-50'
+                ? 'bg-police-700 text-white font-bold shadow-xs'
+                : 'bg-police-50 border border-police-200 text-police-900 hover:bg-police-100'
             }`}
           >
             {t('tab_all')} ({formatNum(visitors.length)})
           </button>
           <button
             onClick={() => setStatusFilter('काम नभएको')}
-            className={`px-3 py-1.5 rounded transition ${
+            className={`px-3 py-1.5 rounded-md transition font-semibold ${
               statusFilter === 'काम नभएको'
-                ? 'bg-police-700 text-white font-medium shadow-xs'
-                : 'bg-white border border-zinc-200 text-zinc-600 hover:bg-police-50'
+                ? 'bg-police-700 text-white font-bold shadow-xs'
+                : 'bg-crimson-50 border border-crimson-200 text-crimson-800 hover:bg-crimson-100'
             }`}
           >
             {t('status_delayed')} ({formatNum(delayedCount)})
           </button>
           <button
             onClick={() => setStatusFilter('प्रक्रियामा')}
-            className={`px-3 py-1.5 rounded transition ${
+            className={`px-3 py-1.5 rounded-md transition font-semibold ${
               statusFilter === 'प्रक्रियामा'
-                ? 'bg-police-700 text-white font-medium shadow-xs'
-                : 'bg-white border border-zinc-200 text-zinc-600 hover:bg-police-50'
+                ? 'bg-police-700 text-white font-bold shadow-xs'
+                : 'bg-amber-50 border border-amber-200 text-amber-800 hover:bg-amber-100'
             }`}
           >
             {t('status_in_progress')} ({formatNum(inProgressCount)})

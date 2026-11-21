@@ -251,15 +251,15 @@ export const Visitors: React.FC = () => {
         <div className="flex flex-wrap items-center gap-1.5 text-xs font-medium">
           <button
             onClick={() => setStatusFilter('all')}
-            className={`px-3 py-1.5 rounded transition flex items-center gap-1.5 ${
+            className={`px-3 py-1.5 rounded-md transition flex items-center gap-1.5 ${
               statusFilter === 'all'
-                ? 'bg-police-700 text-white font-medium shadow-xs'
-                : 'text-zinc-600 hover:bg-police-50 bg-zinc-50'
+                ? 'bg-police-700 text-white font-bold shadow-xs'
+                : 'text-police-900 hover:bg-police-100 bg-police-50 border border-police-200 font-semibold'
             }`}
           >
             <span>{t('tab_all')}</span>
-            <span className={`text-[10px] px-1.5 py-0.2 rounded font-mono ${
-              statusFilter === 'all' ? 'bg-police-900 text-gold-400' : 'bg-zinc-200 text-zinc-700'
+            <span className={`text-[10px] px-1.5 py-0.2 rounded font-mono font-bold ${
+              statusFilter === 'all' ? 'bg-police-900 text-gold-400' : 'bg-white text-police-900 border border-police-200'
             }`}>
               {formatNum(stats.total)}
             </span>
@@ -267,15 +267,15 @@ export const Visitors: React.FC = () => {
 
           <button
             onClick={() => setStatusFilter('काम भएको')}
-            className={`px-3 py-1.5 rounded transition flex items-center gap-1.5 ${
+            className={`px-3 py-1.5 rounded-md transition flex items-center gap-1.5 ${
               statusFilter === 'काम भएको'
-                ? 'bg-police-700 text-white font-medium shadow-xs'
-                : 'text-emerald-700 hover:bg-emerald-50 bg-emerald-50/50'
+                ? 'bg-police-700 text-white font-bold shadow-xs'
+                : 'text-emerald-800 hover:bg-emerald-100 bg-emerald-50 border border-emerald-200 font-semibold'
             }`}
           >
             <span>{t('tab_completed')}</span>
-            <span className={`text-[10px] px-1.5 py-0.2 rounded font-mono ${
-              statusFilter === 'काम भएको' ? 'bg-police-900 text-emerald-300' : 'bg-emerald-100 text-emerald-800'
+            <span className={`text-[10px] px-1.5 py-0.2 rounded font-mono font-bold ${
+              statusFilter === 'काम भएको' ? 'bg-police-900 text-emerald-300' : 'bg-white text-emerald-800 border border-emerald-200'
             }`}>
               {formatNum(stats.completed)}
             </span>
@@ -283,15 +283,15 @@ export const Visitors: React.FC = () => {
 
           <button
             onClick={() => setStatusFilter('काम नभएको')}
-            className={`px-3 py-1.5 rounded transition flex items-center gap-1.5 ${
+            className={`px-3 py-1.5 rounded-md transition flex items-center gap-1.5 ${
               statusFilter === 'काम नभएको'
-                ? 'bg-police-700 text-white font-medium shadow-xs'
-                : 'text-crimson-700 hover:bg-crimson-50 bg-crimson-50/50'
+                ? 'bg-police-700 text-white font-bold shadow-xs'
+                : 'text-crimson-800 hover:bg-crimson-100 bg-crimson-50 border border-crimson-200 font-semibold'
             }`}
           >
             <span>{t('tab_delayed')}</span>
-            <span className={`text-[10px] px-1.5 py-0.2 rounded font-mono ${
-              statusFilter === 'काम नभएको' ? 'bg-police-900 text-crimson-300' : 'bg-crimson-100 text-crimson-800'
+            <span className={`text-[10px] px-1.5 py-0.2 rounded font-mono font-bold ${
+              statusFilter === 'काम नभएको' ? 'bg-police-900 text-gold-400' : 'bg-white text-crimson-700 border border-crimson-200'
             }`}>
               {formatNum(stats.delayed)}
             </span>
@@ -299,15 +299,15 @@ export const Visitors: React.FC = () => {
 
           <button
             onClick={() => setStatusFilter('प्रक्रियामा')}
-            className={`px-3 py-1.5 rounded transition flex items-center gap-1.5 ${
+            className={`px-3 py-1.5 rounded-md transition flex items-center gap-1.5 ${
               statusFilter === 'प्रक्रियामा'
-                ? 'bg-police-700 text-white font-medium shadow-xs'
-                : 'text-amber-700 hover:bg-amber-50 bg-amber-50/50'
+                ? 'bg-police-700 text-white font-bold shadow-xs'
+                : 'text-amber-800 hover:bg-amber-100 bg-amber-50 border border-amber-200 font-semibold'
             }`}
           >
             <span>{t('tab_in_progress')}</span>
-            <span className={`text-[10px] px-1.5 py-0.2 rounded font-mono ${
-              statusFilter === 'प्रक्रियामा' ? 'bg-police-900 text-amber-300' : 'bg-amber-100 text-amber-800'
+            <span className={`text-[10px] px-1.5 py-0.2 rounded font-mono font-bold ${
+              statusFilter === 'प्रक्रियामा' ? 'bg-police-900 text-amber-300' : 'bg-white text-amber-800 border border-amber-200'
             }`}>
               {formatNum(stats.inProgress)}
             </span>
@@ -315,15 +315,15 @@ export const Visitors: React.FC = () => {
 
           <button
             onClick={() => setStatusFilter('on_premises')}
-            className={`px-3 py-1.5 rounded transition flex items-center gap-1.5 ${
+            className={`px-3 py-1.5 rounded-md transition flex items-center gap-1.5 ${
               statusFilter === 'on_premises'
-                ? 'bg-police-700 text-white font-medium shadow-xs'
-                : 'text-zinc-700 hover:bg-police-50 bg-zinc-50'
+                ? 'bg-police-700 text-white font-bold shadow-xs'
+                : 'text-police-900 hover:bg-police-100 bg-police-50 border border-police-200 font-semibold'
             }`}
           >
             <span>{t('tab_on_premises')}</span>
-            <span className={`text-[10px] px-1.5 py-0.2 rounded font-mono ${
-              statusFilter === 'on_premises' ? 'bg-police-900 text-gold-400' : 'bg-zinc-200 text-zinc-700'
+            <span className={`text-[10px] px-1.5 py-0.2 rounded font-mono font-bold ${
+              statusFilter === 'on_premises' ? 'bg-police-900 text-gold-400' : 'bg-white text-police-900 border border-police-200'
             }`}>
               {formatNum(stats.onPremises)}
             </span>

@@ -118,21 +118,21 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
           onClick={() => setActiveFilter('all')}
           className={`p-3.5 rounded-lg border cursor-pointer transition ${
             activeFilter === 'all'
-              ? 'bg-police-700 text-white border-police-700 shadow-xs'
-              : 'bg-white hover:border-police-300 text-zinc-900 border-zinc-200'
+              ? 'bg-police-700 text-white border-police-800 shadow-md ring-2 ring-police-700/30'
+              : 'bg-white hover:border-police-400 text-zinc-900 border-police-200/90 shadow-xs'
           }`}
         >
           <div className="flex items-center justify-between">
-            <span className={`text-xs font-medium ${activeFilter === 'all' ? 'text-police-100' : 'text-zinc-500'}`}>
+            <span className={`text-xs font-semibold ${activeFilter === 'all' ? 'text-white' : 'text-zinc-600'}`}>
               {t('metric_total')}
             </span>
-            <span className={`text-[10px] font-mono px-1.5 py-0.2 rounded ${
-              activeFilter === 'all' ? 'bg-police-800 text-gold-400' : 'bg-zinc-100 text-zinc-600'
+            <span className={`text-[10px] font-mono px-1.5 py-0.5 rounded font-bold ${
+              activeFilter === 'all' ? 'bg-police-900 text-gold-400 border border-police-800' : 'bg-police-50 text-police-900 border border-police-200'
             }`}>
               {formatNum(stats.total)}
             </span>
           </div>
-          <div className="text-2xl font-bold tracking-tight mt-1">
+          <div className={`text-2xl font-bold tracking-tight mt-1 ${activeFilter === 'all' ? 'text-white' : 'text-police-950'}`}>
             {formatNum(stats.total)}
           </div>
         </div>
@@ -142,16 +142,16 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
           onClick={() => setActiveFilter('completed')}
           className={`p-3.5 rounded-lg border cursor-pointer transition ${
             activeFilter === 'completed'
-              ? 'bg-police-700 text-white border-police-700 shadow-xs'
-              : 'bg-white hover:border-police-300 text-zinc-900 border-zinc-200'
+              ? 'bg-police-700 text-white border-police-800 shadow-md ring-2 ring-police-700/30'
+              : 'bg-white hover:border-police-400 text-zinc-900 border-police-200/90 shadow-xs'
           }`}
         >
           <div className="flex items-center justify-between">
-            <span className={`text-xs font-medium ${activeFilter === 'completed' ? 'text-police-100' : 'text-zinc-500'}`}>
+            <span className={`text-xs font-semibold ${activeFilter === 'completed' ? 'text-white' : 'text-zinc-600'}`}>
               {t('metric_completed')}
             </span>
-            <span className={`text-[10px] font-mono px-1.5 py-0.2 rounded ${
-              activeFilter === 'completed' ? 'bg-police-800 text-gold-400' : 'bg-emerald-50 text-emerald-700'
+            <span className={`text-[10px] font-mono px-1.5 py-0.5 rounded font-bold ${
+              activeFilter === 'completed' ? 'bg-police-900 text-gold-400 border border-police-800' : 'bg-emerald-50 text-emerald-800 border border-emerald-200'
             }`}>
               {Math.round((stats.done / (stats.total || 1)) * 100)}%
             </span>
@@ -166,16 +166,16 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
           onClick={() => setActiveFilter('pending')}
           className={`p-3.5 rounded-lg border cursor-pointer transition ${
             activeFilter === 'pending'
-              ? 'bg-police-700 text-white border-police-700 shadow-xs'
-              : 'bg-white hover:border-police-300 text-zinc-900 border-zinc-200'
+              ? 'bg-police-700 text-white border-police-800 shadow-md ring-2 ring-police-700/30'
+              : 'bg-white hover:border-police-400 text-zinc-900 border-police-200/90 shadow-xs'
           }`}
         >
           <div className="flex items-center justify-between">
-            <span className={`text-xs font-medium ${activeFilter === 'pending' ? 'text-police-100' : 'text-zinc-500'}`}>
+            <span className={`text-xs font-semibold ${activeFilter === 'pending' ? 'text-white' : 'text-zinc-600'}`}>
               {t('metric_delayed')}
             </span>
-            <span className={`text-[10px] font-mono px-1.5 py-0.2 rounded ${
-              activeFilter === 'pending' ? 'bg-police-800 text-gold-400' : 'bg-crimson-50 text-crimson-700'
+            <span className={`text-[10px] font-mono px-1.5 py-0.5 rounded font-bold ${
+              activeFilter === 'pending' ? 'bg-police-900 text-gold-400 border border-police-800' : 'bg-crimson-50 text-crimson-700 border border-crimson-200'
             }`}>
               {formatNum(stats.notDone)}
             </span>
@@ -190,31 +190,31 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
           onClick={() => setActiveFilter('on_premises')}
           className={`p-3.5 rounded-lg border cursor-pointer transition ${
             activeFilter === 'on_premises'
-              ? 'bg-police-700 text-white border-police-700 shadow-xs'
-              : 'bg-white hover:border-police-300 text-zinc-900 border-zinc-200'
+              ? 'bg-police-700 text-white border-police-800 shadow-md ring-2 ring-police-700/30'
+              : 'bg-white hover:border-police-400 text-zinc-900 border-police-200/90 shadow-xs'
           }`}
         >
           <div className="flex items-center justify-between">
-            <span className={`text-xs font-medium ${activeFilter === 'on_premises' ? 'text-police-100' : 'text-zinc-500'}`}>
+            <span className={`text-xs font-semibold ${activeFilter === 'on_premises' ? 'text-white' : 'text-zinc-600'}`}>
               {t('metric_active')}
             </span>
-            <span className={`text-[10px] font-mono px-1.5 py-0.2 rounded ${
-              activeFilter === 'on_premises' ? 'bg-zinc-800 text-zinc-300' : 'bg-zinc-100 text-zinc-700'
+            <span className={`text-[10px] font-mono px-1.5 py-0.5 rounded font-bold ${
+              activeFilter === 'on_premises' ? 'bg-police-900 text-gold-400 border border-police-800' : 'bg-police-50 text-police-900 border border-police-200'
             }`}>
               {formatNum(stats.onPremises)}
             </span>
           </div>
-          <div className={`text-2xl font-bold tracking-tight mt-1 ${activeFilter === 'on_premises' ? 'text-white' : 'text-zinc-900'}`}>
+          <div className={`text-2xl font-bold tracking-tight mt-1 ${activeFilter === 'on_premises' ? 'text-white' : 'text-police-700'}`}>
             {formatNum(stats.onPremises)}
           </div>
         </div>
       </div>
 
       {/* Main Table Section */}
-      <div className="bg-white rounded-lg border border-zinc-200 overflow-hidden">
+      <div className="bg-white rounded-lg border border-police-200/90 shadow-xs overflow-hidden">
         {/* Table Filter Toolbar */}
-        <div className="p-3 border-b border-zinc-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-zinc-50/50">
-          <div className="flex items-center gap-1.5">
+        <div className="p-3 border-b border-police-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-police-50/50">
+          <div className="flex items-center gap-1 bg-police-100/70 p-0.5 rounded-md border border-police-200">
             {[
               { key: 'all', label: t('tab_all'), count: stats.total },
               { key: 'completed', label: t('tab_completed'), count: stats.done },
@@ -224,13 +224,18 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
               <button
                 key={tab.key}
                 onClick={() => setActiveFilter(tab.key as any)}
-                className={`px-2.5 py-1 rounded-md text-xs font-medium transition ${
+                className={`px-3 py-1 rounded text-xs font-semibold transition flex items-center gap-1.5 ${
                   activeFilter === tab.key
-                    ? 'bg-police-700 text-white font-medium shadow-xs'
-                    : 'text-zinc-600 hover:text-police-950 hover:bg-police-50'
+                    ? 'bg-police-700 text-white font-bold shadow-xs'
+                    : 'text-police-900 hover:text-police-950 hover:bg-police-200/60 font-semibold'
                 }`}
               >
-                {tab.label} <span className="text-[10px] font-mono">({formatNum(tab.count)})</span>
+                <span>{tab.label}</span>
+                <span className={`text-[10px] font-mono px-1 rounded font-bold ${
+                  activeFilter === tab.key ? 'bg-police-900 text-gold-400' : 'bg-white text-police-900 border border-police-200'
+                }`}>
+                  ({formatNum(tab.count)})
+                </span>
               </button>
             ))}
           </div>
@@ -259,7 +264,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
         {/* Live Ledger Table */}
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
-            <thead className="bg-zinc-50 text-zinc-600 font-semibold border-b border-zinc-200">
+            <thead className="bg-police-100/90 text-police-950 font-bold border-b border-police-200">
               <tr>
                 <th className="py-2.5 px-3 w-12 text-center whitespace-nowrap">{t('col_1_sn')}</th>
                 <th className="py-2.5 px-3 min-w-[130px] whitespace-nowrap">{t('col_2_arrival')}</th>

@@ -6,7 +6,77 @@
   --background: 0 0% 100%;
   --foreground: 222 47% 11%;
   --border: 214 32% 91%;
+  
+  /* Official Nepal Police Emblem Color Palette */
+  --police-navy: #2d3583;
+  --police-navy-hover: #232a6b;
+  --police-navy-dark: #1a1f4e;
+  --police-navy-darkest: #101332;
+  --police-navy-light: #f2f4fb;
+  --police-gold: #ffcb08;
+  --police-gold-hover: #e5b000;
+  --police-crimson: #ed1c24;
 }
+
+/* Explicit Police Palette Utility Classes - ensures 100% reliability in Vite dev and prod */
+.bg-police-50 { background-color: #f2f4fb !important; }
+.bg-police-100 { background-color: #e4e7f6 !important; }
+.bg-police-200 { background-color: #cbd2ed !important; }
+.bg-police-300 { background-color: #a3b1df !important; }
+.bg-police-400 { background-color: #758bce !important; }
+.bg-police-500 { background-color: #5269bf !important; }
+.bg-police-600 { background-color: #3e52ad !important; }
+.bg-police-700 { background-color: #2d3583 !important; }
+.bg-police-800 { background-color: #232a6b !important; }
+.bg-police-900 { background-color: #1a1f4e !important; }
+.bg-police-950 { background-color: #101332 !important; }
+
+.hover\:bg-police-50:hover { background-color: #f2f4fb !important; }
+.hover\:bg-police-100:hover { background-color: #e4e7f6 !important; }
+.hover\:bg-police-700:hover { background-color: #2d3583 !important; }
+.hover\:bg-police-800:hover { background-color: #232a6b !important; }
+.hover\:bg-police-900:hover { background-color: #1a1f4e !important; }
+
+.text-police-50 { color: #f2f4fb !important; }
+.text-police-100 { color: #e4e7f6 !important; }
+.text-police-200 { color: #cbd2ed !important; }
+.text-police-300 { color: #a3b1df !important; }
+.text-police-400 { color: #758bce !important; }
+.text-police-500 { color: #5269bf !important; }
+.text-police-600 { color: #3e52ad !important; }
+.text-police-700 { color: #2d3583 !important; }
+.text-police-800 { color: #232a6b !important; }
+.text-police-900 { color: #1a1f4e !important; }
+.text-police-950 { color: #101332 !important; }
+
+.hover\:text-police-700:hover { color: #2d3583 !important; }
+.hover\:text-police-800:hover { color: #232a6b !important; }
+.hover\:text-police-950:hover { color: #101332 !important; }
+
+.border-police-100 { border-color: #e4e7f6 !important; }
+.border-police-200 { border-color: #cbd2ed !important; }
+.border-police-300 { border-color: #a3b1df !important; }
+.border-police-400 { border-color: #758bce !important; }
+.border-police-700 { border-color: #2d3583 !important; }
+.border-police-800 { border-color: #232a6b !important; }
+.hover\:border-police-300:hover { border-color: #a3b1df !important; }
+
+.bg-gold-50 { background-color: #fffdf0 !important; }
+.bg-gold-100 { background-color: #fff9cc !important; }
+.bg-gold-400 { background-color: #ffe12e !important; }
+.bg-gold-500 { background-color: #ffcb08 !important; }
+.bg-gold-600 { background-color: #e5b000 !important; }
+.text-gold-400 { color: #ffe12e !important; }
+.text-gold-500 { color: #ffcb08 !important; }
+.text-gold-600 { color: #e5b000 !important; }
+.border-gold-300 { border-color: #ffeb5c !important; }
+
+.bg-crimson-50 { background-color: #fef2f2 !important; }
+.bg-crimson-500 { background-color: #ed1c24 !important; }
+.bg-crimson-600 { background-color: #dc2626 !important; }
+.text-crimson-600 { color: #dc2626 !important; }
+.text-crimson-700 { color: #b91c1c !important; }
+.border-crimson-200 { border-color: #fecaca !important; }
 
 * {
   box-sizing: border-box;
@@ -17,8 +87,8 @@ body {
   font-family: 'Mukta', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  background-color: #f8fafc;
-  color: #09090b;
+  background-color: #f2f4fb;
+  color: #101332;
   line-height: 1.45;
   letter-spacing: 0.01em;
 }

@@ -127,10 +127,10 @@ export const Requests: React.FC = () => {
             <button
               key={s.id}
               onClick={() => setStatusFilter(s.id)}
-              className={`px-3 py-1.5 rounded transition whitespace-nowrap ${
+              className={`px-3 py-1.5 rounded-md transition whitespace-nowrap text-xs font-semibold ${
                 statusFilter === s.id 
-                  ? 'bg-police-700 text-white font-medium shadow-xs' 
-                  : 'bg-white border border-zinc-200 text-zinc-600 hover:bg-police-50'
+                  ? 'bg-police-700 text-white font-bold shadow-xs' 
+                  : 'bg-police-50 border border-police-200 text-police-900 hover:bg-police-100 font-semibold'
               }`}
             >
               {language === 'ne' ? s.labelNe : s.labelEn}

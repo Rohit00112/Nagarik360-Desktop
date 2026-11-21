@@ -36,8 +36,8 @@ export const Login: React.FC = () => {
       >
         <img 
           src="/logo.png" 
-          alt="" 
-          className="w-[600px] h-[600px] object-contain opacity-[0.045] mix-blend-multiply"
+          alt="Nepal Police Emblem Watermark" 
+          className="w-[500px] h-[500px] max-w-[80vw] max-h-[80vh] object-contain opacity-[0.09] pointer-events-none"
         />
       </div>
 

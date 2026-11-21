@@ -200,40 +200,40 @@ export const AuditLogs: React.FC = () => {
         <div className="flex items-center gap-1.5 text-xs font-medium overflow-x-auto pb-1 sm:pb-0">
           <button
             onClick={() => setActionFilter('all')}
-            className={`px-3 py-1.5 rounded transition ${
+            className={`px-3 py-1.5 rounded-md transition font-semibold ${
               actionFilter === 'all'
-                ? 'bg-police-700 text-white font-medium shadow-xs'
-                : 'text-zinc-600 hover:bg-police-50 bg-zinc-50'
+                ? 'bg-police-700 text-white font-bold shadow-xs'
+                : 'text-police-900 hover:bg-police-100 bg-police-50 border border-police-200'
             }`}
           >
             {t('tab_all')} ({formatNum(logs.length)})
           </button>
           <button
             onClick={() => setActionFilter('create')}
-            className={`px-3 py-1.5 rounded transition ${
+            className={`px-3 py-1.5 rounded-md transition font-semibold ${
               actionFilter === 'create'
-                ? 'bg-police-700 text-white font-medium shadow-xs'
-                : 'text-zinc-600 hover:bg-police-50 bg-zinc-50'
+                ? 'bg-police-700 text-white font-bold shadow-xs'
+                : 'text-police-900 hover:bg-police-100 bg-police-50 border border-police-200'
             }`}
           >
             {language === 'ne' ? 'नयाँ दर्ता' : 'Registrations'}
           </button>
           <button
             onClick={() => setActionFilter('update')}
-            className={`px-3 py-1.5 rounded transition ${
+            className={`px-3 py-1.5 rounded-md transition font-semibold ${
               actionFilter === 'update'
-                ? 'bg-police-700 text-white font-medium shadow-xs'
-                : 'text-zinc-600 hover:bg-police-50 bg-zinc-50'
+                ? 'bg-police-700 text-white font-bold shadow-xs'
+                : 'text-police-900 hover:bg-police-100 bg-police-50 border border-police-200'
             }`}
           >
             {language === 'ne' ? 'सम्पादन / अद्यावधिक' : 'Updates'}
           </button>
           <button
             onClick={() => setActionFilter('login')}
-            className={`px-3 py-1.5 rounded transition ${
+            className={`px-3 py-1.5 rounded-md transition font-semibold ${
               actionFilter === 'login'
-                ? 'bg-police-700 text-white font-medium shadow-xs'
-                : 'text-zinc-600 hover:bg-police-50 bg-zinc-50'
+                ? 'bg-police-700 text-white font-bold shadow-xs'
+                : 'text-police-900 hover:bg-police-100 bg-police-50 border border-police-200'
             }`}
           >
             {language === 'ne' ? 'प्रणाली प्रवेश' : 'Logins'}

@@ -152,14 +152,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
     <aside 
       className={`${
         isCollapsed ? 'w-16' : 'w-56'
-      } bg-white text-zinc-700 flex flex-col justify-between shrink-0 select-none border-r border-zinc-200 transition-all duration-200 ease-in-out relative z-20 font-sans`}
+      } bg-white text-zinc-800 flex flex-col justify-between shrink-0 select-none border-r border-police-200 transition-all duration-200 ease-in-out relative z-20 font-sans shadow-xs`}
     >
       <div className="overflow-y-auto py-3 scrollbar-none">
         {navGroups.map((group, gIdx) => (
           <div key={gIdx} className="mb-4">
             {!isCollapsed ? (
               <div className="px-3.5 py-1">
-                <p className="text-[10px] font-bold text-police-900/80 uppercase tracking-wider">
+                <p className="text-[10px] font-bold text-police-900 uppercase tracking-wider">
                   {language === 'ne' ? group.labelNe : group.labelEn}
                 </p>
               </div>
@@ -181,17 +181,17 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       isCollapsed ? 'justify-center py-2' : 'justify-between px-2.5 py-1.5'
                     } rounded-md text-xs transition duration-150 group relative ${
                       active
-                        ? 'bg-police-700 text-white font-medium shadow-xs'
-                        : 'text-zinc-600 hover:text-police-950 hover:bg-police-50'
+                        ? 'bg-police-700 text-white font-semibold shadow-xs border-l-4 border-gold-400 pl-2'
+                        : 'text-zinc-700 hover:text-police-950 hover:bg-police-50 font-medium'
                     }`}
                   >
                     <div className="flex items-center gap-2.5 truncate">
-                      <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-white' : 'text-police-400 group-hover:text-police-700'}`} />
+                      <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-white' : 'text-police-600 group-hover:text-police-800'}`} />
                       {!isCollapsed && <span className="truncate">{itemLabel}</span>}
                     </div>
 
                     {!isCollapsed && item.count !== undefined && (
-                      <span className={`text-[10px] px-1.5 py-0.2 rounded font-mono font-semibold ${
+                      <span className={`text-[10px] px-1.5 py-0.2 rounded font-mono font-bold ${
                         active ? 'bg-police-900 text-gold-400' : 'bg-crimson-50 text-crimson-700 border border-crimson-200'
                       }`}>
                         {formatNum(item.count)}
@@ -200,10 +200,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
                     {/* Tooltip in collapsed mode */}
                     {isCollapsed && (
-                      <div className="hidden group-hover:flex absolute left-full ml-2 z-50 bg-police-950 text-white text-xs font-medium px-2 py-1 rounded shadow-lg whitespace-nowrap items-center gap-1.5">
+                      <div className="hidden group-hover:flex absolute left-full ml-2 z-50 bg-police-950 text-white text-xs font-semibold px-2 py-1 rounded shadow-lg whitespace-nowrap items-center gap-1.5">
                         <span>{itemLabel}</span>
                         {item.count !== undefined && (
-                          <span className="text-[10px] bg-police-800 text-gold-400 px-1 rounded">
+                          <span className="text-[10px] bg-police-800 text-gold-400 px-1 rounded font-bold">
                             {formatNum(item.count)}
                           </span>
                         )}
@@ -218,21 +218,21 @@ export const Sidebar: React.FC<SidebarProps> = ({
       </div>
 
       {/* Footer User Info & Logout */}
-      <div className="p-2 border-t border-zinc-100 bg-zinc-50">
+      <div className="p-2 border-t border-police-100 bg-police-50/70">
         {!isCollapsed ? (
           <div className="flex items-center justify-between px-1.5 py-1">
             <div className="truncate pr-1">
-              <div className="text-[11px] font-medium text-zinc-800 truncate">
+              <div className="text-[11px] font-bold text-police-950 truncate">
                 Nagarik360 v2.0
               </div>
-              <div className="text-[10px] text-zinc-600 truncate">
+              <div className="text-[10px] text-zinc-600 truncate font-medium">
                 {user?.department_name || (language === 'ne' ? 'प्रहरी प्रधान कार्यालय' : 'Police Head Office')}
               </div>
             </div>
             <button
               onClick={logout}
               title={language === 'ne' ? 'प्रणालीबाट बाहिरिनुहोस् (Logout)' : 'Log Out'}
-              className="p-1 text-zinc-600 hover:text-zinc-900 hover:bg-zinc-200 rounded transition shrink-0"
+              className="p-1 text-zinc-600 hover:text-police-950 hover:bg-police-100 rounded transition shrink-0"
             >
               <LogOut className="w-3.5 h-3.5" />
             </button>
@@ -241,7 +241,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <button
             onClick={logout}
             title={language === 'ne' ? 'प्रणालीबाट बाहिरिनुहोस् (Logout)' : 'Log Out'}
-            className="p-1.5 text-zinc-600 hover:text-zinc-900 hover:bg-zinc-200 rounded transition mx-auto block"
+            className="p-1.5 text-zinc-600 hover:text-police-950 hover:bg-police-100 rounded transition mx-auto block"
           >
             <LogOut className="w-3.5 h-3.5" />
           </button>
