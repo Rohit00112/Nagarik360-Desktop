@@ -11,6 +11,7 @@ import {
 import { fetchAISuggestions, askPoliceAI } from '../lib/api';
 import { AISuggestionResponse } from '../lib/types';
 import { useLanguage } from '../context/LanguageContext';
+import { PageWatermark } from '../components/common/PageWatermark';
 
 export const AIIntelligence: React.FC = () => {
   const { language, t, formatNum } = useLanguage();
@@ -50,7 +51,8 @@ export const AIIntelligence: React.FC = () => {
   };
 
   return (
-    <div className="p-6 max-w-7xl mx-auto space-y-6 font-sans">
+    <div className="p-6 max-w-7xl mx-auto space-y-6 font-sans relative min-h-[600px]">
+      <PageWatermark />
       {/* Page Header */}
       <div className="pb-4 border-b border-zinc-200">
         <h1 className="text-lg font-semibold text-zinc-900 tracking-tight">

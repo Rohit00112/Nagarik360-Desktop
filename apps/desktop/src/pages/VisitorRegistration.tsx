@@ -11,6 +11,7 @@ import { createVisitor, fetchAISuggestions } from '../lib/api';
 import { AISuggestionResponse } from '../lib/types';
 import { useLanguage } from '../context/LanguageContext';
 import { NavTab } from '../components/layout/Sidebar';
+import { PageWatermark } from '../components/common/PageWatermark';
 
 interface VisitorRegistrationProps {
   onNavigate: (tab: NavTab) => void;
@@ -91,7 +92,8 @@ export const VisitorRegistration: React.FC<VisitorRegistrationProps> = ({ onNavi
   };
 
   return (
-    <div className="p-6 max-w-6xl mx-auto space-y-5 font-sans">
+    <div className="p-6 max-w-6xl mx-auto space-y-5 font-sans relative min-h-[600px]">
+      <PageWatermark />
       {/* Page Title */}
       <div className="pb-3 border-b border-zinc-200 flex items-center justify-between">
         <div>

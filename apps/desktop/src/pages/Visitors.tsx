@@ -15,6 +15,7 @@ import {
 import { VisitorEntry } from '../lib/types';
 import { fetchVisitors, updateVisitor } from '../lib/api';
 import { useLanguage } from '../context/LanguageContext';
+import { PageWatermark } from '../components/common/PageWatermark';
 
 export const Visitors: React.FC = () => {
   const { language, t, formatNum, formatDate } = useLanguage();
@@ -354,17 +355,7 @@ export const Visitors: React.FC = () => {
       {/* 14-Column Precision Physical Ledger Table with Security Watermark */}
       <div className="bg-white rounded-lg border border-police-200/90 shadow-xs overflow-hidden relative">
         <div className="overflow-x-auto max-h-[70vh] relative min-h-[420px]">
-          {/* Subtle Nepal Police Security Watermark over table ("not that dark, only lightly") */}
-          <div 
-            className="absolute inset-0 pointer-events-none select-none flex items-center justify-center z-0 overflow-hidden"
-            aria-hidden="true"
-          >
-            <img 
-              src="/logo.png" 
-              alt="Nepal Police Table Watermark" 
-              className="w-96 h-96 max-w-[50vw] max-h-[50vh] object-contain opacity-[0.055] pointer-events-none"
-            />
-          </div>
+          <PageWatermark size="w-96 h-96" />
 
           <table className="w-full text-left text-xs border-collapse relative z-10 bg-transparent">
             {/* Sticky Header */}

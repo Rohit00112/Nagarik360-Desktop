@@ -8,6 +8,7 @@ import {
   CheckCircle2
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import { PageWatermark } from '../components/common/PageWatermark';
 
 interface StationConfig {
   stationName: string;
@@ -61,7 +62,8 @@ export const Settings: React.FC = () => {
   };
 
   return (
-    <div className="p-6 max-w-4xl mx-auto space-y-6 font-sans">
+    <div className="p-6 max-w-4xl mx-auto space-y-6 font-sans relative min-h-[600px]">
+      <PageWatermark />
       {/* Title */}
       <div className="pb-4 border-b border-zinc-200">
         <h1 className="text-lg font-semibold text-zinc-900 tracking-tight">
