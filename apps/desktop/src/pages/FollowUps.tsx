@@ -6,15 +6,14 @@ import {
   Phone, 
   RefreshCw,
   FileText,
-  AlertCircle,
-  X,
-  Filter
+  X
 } from 'lucide-react';
 import { VisitorEntry } from '../lib/types';
 import { fetchVisitors, updateVisitor } from '../lib/api';
-import { toNepaliDigits } from '../lib/nepaliDate';
+import { useLanguage } from '../context/LanguageContext';
 
 export const FollowUps: React.FC = () => {
+  const { language, t, formatNum, formatDate } = useLanguage();
   const [visitors, setVisitors] = useState<VisitorEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState<'all' | 'काम नभएको' | 'प्रक्रियामा'>('all');
@@ -51,9 +50,9 @@ export const FollowUps: React.FC = () => {
     setSubmitting(true);
     await updateVisitor(selectedVisitor.id || String(selectedVisitor.sn), {
       work_status: newStatus,
-      follow_up_progress: progressText || 'फलो-अप कार्य सम्पन्न भई काम भएको',
+      follow_up_progress: progressText || (language === 'ne' ? 'फलो-अप कार्य सम्पन्न भई काम भएको' : 'Follow-up completed and resolved'),
       follow_up_date_bs: nextDate || '-',
-      remarks: 'फलो-अप कक्षबाट अद्यावधिक'
+      remarks: language === 'ne' ? 'फलो-अप कक्षबाट अद्यावधिक' : 'Updated from follow-up desk'
     });
 
     setSubmitting(false);
@@ -74,15 +73,15 @@ export const FollowUps: React.FC = () => {
   const inProgressCount = visitors.filter(v => v.work_status === 'प्रक्रियामा').length;
 
   return (
-    <div className="p-6 max-w-7xl mx-auto space-y-6">
+    <div className="p-6 max-w-7xl mx-auto space-y-6 font-sans">
       {/* Title & Toolbar */}
       <div className="pb-4 border-b border-zinc-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
           <h1 className="text-lg font-semibold text-zinc-900 tracking-tight">
-            बाँकी तथा फलो-अप व्यवस्थापन (Pending Delays & Follow-ups)
+            {t('followup_title')}
           </h1>
           <p className="text-xs text-zinc-500 mt-0.5">
-            काम नभएका, रोकिएका वा प्रक्रियामा रहेका सेवाग्राहीका केसहरूको नियमित अनुगमन तथा प्रगति अभिलेख
+            {t('followup_subtitle')}
           </p>
         </div>
 
@@ -91,42 +90,42 @@ export const FollowUps: React.FC = () => {
           className="p-1.5 text-zinc-600 hover:text-zinc-900 bg-white border border-zinc-200 rounded text-xs font-medium transition flex items-center gap-1.5 self-start sm:self-auto"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
-          <span>ताजा गर्नुहोस्</span>
+          <span>{t('action_refresh')}</span>
         </button>
       </div>
 
       {/* Filter Tabs & Search */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex items-center gap-1.5 text-xs">
+        <div className="flex items-center gap-1.5 text-xs font-medium">
           <button
             onClick={() => setStatusFilter('all')}
-            className={`px-3 py-1.5 rounded text-xs font-medium transition ${
+            className={`px-3 py-1.5 rounded transition ${
               statusFilter === 'all'
-                ? 'bg-zinc-900 text-white'
+                ? 'bg-zinc-900 text-white font-medium'
                 : 'bg-white border border-zinc-200 text-zinc-600 hover:bg-zinc-50'
             }`}
           >
-            सबै बाँकी ({toNepaliDigits(visitors.length)})
+            {t('tab_all')} ({formatNum(visitors.length)})
           </button>
           <button
             onClick={() => setStatusFilter('काम नभएको')}
-            className={`px-3 py-1.5 rounded text-xs font-medium transition ${
+            className={`px-3 py-1.5 rounded transition ${
               statusFilter === 'काम नभएको'
-                ? 'bg-zinc-900 text-white'
+                ? 'bg-zinc-900 text-white font-medium'
                 : 'bg-white border border-zinc-200 text-zinc-600 hover:bg-zinc-50'
             }`}
           >
-            काम नभएको ({toNepaliDigits(delayedCount)})
+            {t('status_delayed')} ({formatNum(delayedCount)})
           </button>
           <button
             onClick={() => setStatusFilter('प्रक्रियामा')}
-            className={`px-3 py-1.5 rounded text-xs font-medium transition ${
+            className={`px-3 py-1.5 rounded transition ${
               statusFilter === 'प्रक्रियामा'
-                ? 'bg-zinc-900 text-white'
+                ? 'bg-zinc-900 text-white font-medium'
                 : 'bg-white border border-zinc-200 text-zinc-600 hover:bg-zinc-50'
             }`}
           >
-            प्रक्रियामा ({toNepaliDigits(inProgressCount)})
+            {t('status_in_progress')} ({formatNum(inProgressCount)})
           </button>
         </div>
 
@@ -136,7 +135,7 @@ export const FollowUps: React.FC = () => {
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="नाम, फोन वा व्यहोरा खोज्नुहोस्..."
+            placeholder={language === 'ne' ? 'नाम, फोन वा व्यहोरा खोज्नुहोस्...' : 'Search name, phone, purpose...'}
             className="w-full text-xs pl-8 pr-3 py-1.5 bg-white border border-zinc-200 rounded outline-none focus:border-zinc-400 text-zinc-900"
           />
         </div>
@@ -147,13 +146,17 @@ export const FollowUps: React.FC = () => {
         {loading ? (
           <div className="col-span-full py-12 text-center text-zinc-400 text-xs">
             <RefreshCw className="w-4 h-4 animate-spin mx-auto mb-2 text-zinc-500" />
-            बाँकी केसहरू लोड हुँदैछन्...
+            {language === 'ne' ? 'बाँकी केसहरू लोड हुँदैछन्...' : 'Loading pending cases...'}
           </div>
         ) : filteredVisitors.length === 0 ? (
           <div className="col-span-full py-12 text-center bg-white rounded-lg border border-zinc-200">
             <CheckCircle className="w-6 h-6 text-zinc-400 mx-auto mb-2" />
-            <h3 className="text-sm font-semibold text-zinc-700">कुनै पनि बाँकी वा रोकिएका केस भेटिएन</h3>
-            <p className="text-xs text-zinc-400 mt-0.5">सबै सेवाग्राहीका काम सम्पन्न वा दर्ता भएका छन्।</p>
+            <h3 className="text-sm font-semibold text-zinc-700">
+              {language === 'ne' ? 'कुनै पनि बाँकी वा रोकिएका केस भेटिएन' : 'No delayed or pending cases found'}
+            </h3>
+            <p className="text-xs text-zinc-400 mt-0.5">
+              {language === 'ne' ? 'सबै सेवाग्राहीका काम सम्पन्न वा दर्ता भएका छन्।' : 'All registered cases are currently resolved.'}
+            </p>
           </div>
         ) : (
           filteredVisitors.map((v) => (
@@ -165,16 +168,16 @@ export const FollowUps: React.FC = () => {
                 <div className="flex items-center justify-between pb-2 border-b border-zinc-100">
                   <div className="flex items-center gap-2">
                     <span className="font-mono text-xs font-semibold text-zinc-500">
-                      #{toNepaliDigits(v.sn)}
+                      #{formatNum(v.sn)}
                     </span>
                     <span className="font-semibold text-xs text-zinc-900">{v.visitor_name}</span>
                   </div>
-                  <span className={`text-[10px] font-medium px-2 py-0.5 rounded ${
+                  <span className={`text-[10px] font-medium px-2 py-0.5 rounded border ${
                     v.work_status === 'काम नभएको' 
-                      ? 'bg-rose-50 text-rose-700 border border-rose-200/50' 
-                      : 'bg-amber-50 text-amber-700 border border-amber-200/50'
+                      ? 'bg-rose-50 text-rose-700 border-rose-200/50' 
+                      : 'bg-amber-50 text-amber-700 border-amber-200/50'
                   }`}>
-                    {v.work_status}
+                    {v.work_status === 'काम नभएको' ? t('status_delayed') : t('status_in_progress')}
                   </span>
                 </div>
 
@@ -183,11 +186,11 @@ export const FollowUps: React.FC = () => {
                     {v.work_description}
                   </p>
                   <p className="text-zinc-500 text-[11px]">
-                    सम्बन्धित शाखा: <strong className="text-zinc-800 font-medium">{v.concerned_department}</strong>
+                    {t('col_9_dept')}: <strong className="text-zinc-800 font-medium">{v.concerned_department}</strong>
                   </p>
                   {v.delay_reason && v.delay_reason !== '-' && (
                     <div className="p-2 bg-zinc-50 border border-zinc-200 rounded text-[11px] text-zinc-700">
-                      <span className="font-medium text-zinc-900">ढिलाइको कारण: </span>
+                      <span className="font-medium text-zinc-900">{t('col_11_delay_reason')}: </span>
                       <span>{v.delay_reason}</span>
                     </div>
                   )}
@@ -198,11 +201,11 @@ export const FollowUps: React.FC = () => {
                 <div className="flex items-center justify-between text-[11px] text-zinc-500">
                   <span className="flex items-center gap-1 font-mono">
                     <Phone className="w-3 h-3 text-zinc-400" />
-                    <span>{v.mobile_number}</span>
+                    <span>{formatNum(v.mobile_number)}</span>
                   </span>
-                  <span className="flex items-center gap-1 font-medium text-zinc-700">
+                  <span className="flex items-center gap-1 font-medium text-zinc-700 nepali-date">
                     <Calendar className="w-3 h-3 text-zinc-400" />
-                    <span>पुनः: {v.follow_up_date_bs || '-'}</span>
+                    <span>{t('col_12_next_date')}: {v.follow_up_date_bs && v.follow_up_date_bs !== '-' ? formatDate(v.follow_up_date_bs).date : '-'}</span>
                   </span>
                 </div>
 
@@ -211,7 +214,7 @@ export const FollowUps: React.FC = () => {
                   className="w-full bg-zinc-900 hover:bg-zinc-800 text-white font-medium text-xs py-1.5 px-3 rounded transition flex items-center justify-center gap-1.5"
                 >
                   <FileText className="w-3.5 h-3.5" />
-                  <span>प्रगति प्रविष्ट गर्नुहोस्</span>
+                  <span>{t('followup_update_btn')}</span>
                 </button>
               </div>
             </div>
@@ -226,10 +229,10 @@ export const FollowUps: React.FC = () => {
             <div className="px-5 py-3 border-b border-zinc-200 flex items-center justify-between">
               <div>
                 <h3 className="text-sm font-semibold text-zinc-900">
-                  फलो-अप कार्यसम्पादन (क्र.सं. {toNepaliDigits(selectedVisitor.sn)})
+                  {t('followup_modal_title')} (#{formatNum(selectedVisitor.sn)})
                 </h3>
                 <p className="text-xs text-zinc-500">
-                  {selectedVisitor.visitor_name} ({selectedVisitor.mobile_number})
+                  {selectedVisitor.visitor_name} ({formatNum(selectedVisitor.mobile_number)})
                 </p>
               </div>
               <button 
@@ -243,28 +246,28 @@ export const FollowUps: React.FC = () => {
             <form onSubmit={handleSaveResolution} className="p-5 space-y-4">
               <div>
                 <label className="block text-xs font-medium text-zinc-700 mb-1">
-                  कार्य सम्पादन स्थिति परिवर्तन गर्नुहोस्
+                  {t('col_10_status')}
                 </label>
                 <select
                   value={newStatus}
                   onChange={(e) => setNewStatus(e.target.value)}
                   className="w-full text-xs bg-zinc-50 border border-zinc-200 rounded p-2 focus:border-zinc-400 outline-none text-zinc-900"
                 >
-                  <option value="काम भएको">काम भएको (Completed / Resolved)</option>
-                  <option value="प्रक्रियामा">प्रक्रियामा (In Progress)</option>
-                  <option value="काम नभएको">काम नभएको (Still Delayed)</option>
+                  <option value="काम भएको">{language === 'ne' ? 'काम भएको (Completed / Resolved)' : 'Completed / Resolved'}</option>
+                  <option value="प्रक्रियामा">{language === 'ne' ? 'प्रक्रियामा (In Progress)' : 'In Progress'}</option>
+                  <option value="काम नभएको">{language === 'ne' ? 'काम नभएको (Still Delayed)' : 'Still Delayed'}</option>
                 </select>
               </div>
 
               <div>
                 <label className="block text-xs font-medium text-zinc-700 mb-1">
-                  १३. FOLLOW UP प्रगति / समाधान विवरण *
+                  {t('followup_progress_label')} *
                 </label>
                 <textarea
                   rows={3}
                   value={progressText}
                   onChange={(e) => setProgressText(e.target.value)}
-                  placeholder="कागजात प्राप्त भई सिफारिस जारी गरिएको वा छलफल सम्पन्न भएको..."
+                  placeholder={language === 'ne' ? 'कागजात प्राप्त भई सिफारिस जारी गरिएको वा छलफल सम्पन्न भएको...' : 'Follow-up action taken and resolution notes...'}
                   className="w-full text-xs bg-zinc-50 border border-zinc-200 rounded p-2 focus:border-zinc-400 outline-none text-zinc-900 resize-none"
                   required
                 />
@@ -273,14 +276,14 @@ export const FollowUps: React.FC = () => {
               {newStatus !== 'काम भएको' && (
                 <div>
                   <label className="block text-xs font-medium text-zinc-700 mb-1">
-                    १२. आगामी पुनः आउने मिति (Next BS Date)
+                    {t('followup_next_date_label')}
                   </label>
                   <input
                     type="text"
                     value={nextDate}
                     onChange={(e) => setNextDate(e.target.value)}
-                    placeholder="२०८१।०६।०५"
-                    className="w-full text-xs bg-zinc-50 border border-zinc-200 rounded p-2 focus:border-zinc-400 outline-none text-zinc-900"
+                    placeholder="2081/06/05"
+                    className="w-full text-xs bg-zinc-50 border border-zinc-200 rounded p-2 focus:border-zinc-400 outline-none text-zinc-900 font-mono"
                   />
                 </div>
               )}
@@ -291,14 +294,14 @@ export const FollowUps: React.FC = () => {
                   onClick={() => setSelectedVisitor(null)}
                   className="px-3 py-1.5 rounded border border-zinc-200 text-xs font-medium text-zinc-700 hover:bg-zinc-50"
                 >
-                  रद्द गर्नुहोस्
+                  {t('action_cancel')}
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
                   className="px-4 py-1.5 rounded bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium transition"
                 >
-                  {submitting ? 'सुरक्षित गर्दै...' : 'प्रगति सुरक्षित गर्नुहोस्'}
+                  {submitting ? (language === 'ne' ? 'सुरक्षित गर्दै...' : 'Saving...') : t('action_save')}
                 </button>
               </div>
             </form>

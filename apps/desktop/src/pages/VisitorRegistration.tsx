@@ -4,15 +4,12 @@ import {
   CheckCircle, 
   ArrowRight, 
   Save, 
-  Calendar, 
-  Clock, 
-  Building2, 
-  Sparkles,
   Check
 } from 'lucide-react';
-import { getCurrentDateBsFormatted, getCurrentTime, toNepaliDigits } from '../lib/nepaliDate';
+import { getCurrentDateBsFormatted, getCurrentTime } from '../lib/nepaliDate';
 import { createVisitor, fetchAISuggestions } from '../lib/api';
 import { AISuggestionResponse } from '../lib/types';
+import { useLanguage } from '../context/LanguageContext';
 import { NavTab } from '../components/layout/Sidebar';
 
 interface VisitorRegistrationProps {
@@ -20,6 +17,7 @@ interface VisitorRegistrationProps {
 }
 
 export const VisitorRegistration: React.FC<VisitorRegistrationProps> = ({ onNavigate }) => {
+  const { language, t, formatNum } = useLanguage();
   const [formData, setFormData] = useState({
     arrival_date_bs: getCurrentDateBsFormatted(),
     arrival_time: getCurrentTime(),
@@ -72,43 +70,46 @@ export const VisitorRegistration: React.FC<VisitorRegistrationProps> = ({ onNavi
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.visitor_name.trim() || !formData.mobile_number.trim() || !formData.work_description.trim()) {
-      alert("कृपया सेवाग्राहीको नाम, मोबाइल नम्बर र कामको विवरण अनिवार्य रूपमा भर्नुहोस्।");
+      alert(language === 'ne' 
+        ? "कृपया सेवाग्राहीको नाम, मोबाइल नम्बर र कामको विवरण अनिवार्य रूपमा भर्नुहोस्।"
+        : "Please provide Visitor Name, Mobile Number, and Purpose of Visit.");
       return;
     }
 
     setSubmitting(true);
     try {
       const res = await createVisitor(formData);
-      setSuccessMessage(res.message || "सेवाग्राही दर्ता सफलतापूर्वक सम्पन्न भयो।");
+      setSuccessMessage(res.message || (language === 'ne' ? "सेवाग्राही दर्ता सफलतापूर्वक सम्पन्न भयो।" : "Visitor registered successfully."));
       setTimeout(() => {
         onNavigate('visitors');
       }, 1200);
     } catch (err: any) {
-      alert(`त्रुटि: ${err.message || 'दर्ता हुन सकेन'}`);
+      alert(`Error: ${err.message || 'Could not register'}`);
     } finally {
       setSubmitting(false);
     }
   };
 
   return (
-    <div className="p-6 max-w-6xl mx-auto space-y-5">
+    <div className="p-6 max-w-6xl mx-auto space-y-5 font-sans">
       {/* Page Title */}
       <div className="pb-3 border-b border-zinc-200 flex items-center justify-between">
         <div>
           <h1 className="text-lg font-semibold text-zinc-900 tracking-tight flex items-center gap-2">
             <UserPlus className="w-4 h-4 text-zinc-700" />
-            <span>नयाँ सेवाग्राही दर्ता (New Visitor Entry)</span>
+            <span>{t('reg_title')}</span>
           </h1>
           <p className="text-xs text-zinc-500 mt-0.5">
-            प्रहरी कार्यालयको १४ स्तम्भीय ढाँचा अनुसार नागरिक अभिलेख दर्ता फारम
+            {t('reg_subtitle')}
           </p>
         </div>
 
         <button
           onClick={() => onNavigate('visitors')}
-          className="text-xs font-medium text-zinc-600 hover:text-zinc-900 transition"
+          className="text-xs font-medium text-zinc-600 hover:text-zinc-900 transition flex items-center gap-1"
         >
-          दर्ता पुस्तिका हेर्नुहोस् &rarr;
+          <span>{t('reg_view_ledger')}</span>
+          <ArrowRight className="w-3 h-3" />
         </button>
       </div>
 
@@ -128,26 +129,26 @@ export const VisitorRegistration: React.FC<VisitorRegistrationProps> = ({ onNavi
             <div className="grid grid-cols-2 gap-3 p-3 bg-zinc-50 rounded-md border border-zinc-200">
               <div>
                 <label className="block text-[11px] font-medium text-zinc-600 mb-1">
-                  २. आएको मिति (BS)
+                  {t('col_2_arrival')} (BS)
                 </label>
                 <input
                   type="text"
                   value={formData.arrival_date_bs}
                   onChange={(e) => setFormData({ ...formData, arrival_date_bs: e.target.value })}
-                  className="w-full text-xs border border-zinc-200 rounded p-1.5 bg-white outline-none focus:border-zinc-800"
+                  className="w-full text-xs border border-zinc-200 rounded p-1.5 bg-white outline-none focus:border-zinc-800 font-mono"
                   required
                 />
               </div>
 
               <div>
                 <label className="block text-[11px] font-medium text-zinc-600 mb-1">
-                  आएको समय
+                  {language === 'ne' ? 'आएको समय' : 'Arrival Time'}
                 </label>
                 <input
                   type="text"
                   value={formData.arrival_time}
                   onChange={(e) => setFormData({ ...formData, arrival_time: e.target.value })}
-                  className="w-full text-xs border border-zinc-200 rounded p-1.5 bg-white outline-none focus:border-zinc-800"
+                  className="w-full text-xs border border-zinc-200 rounded p-1.5 bg-white outline-none focus:border-zinc-800 font-mono"
                   required
                 />
               </div>
@@ -157,13 +158,13 @@ export const VisitorRegistration: React.FC<VisitorRegistrationProps> = ({ onNavi
             <div className="space-y-3">
               <div>
                 <label className="block text-[11px] font-medium text-zinc-700 mb-1">
-                  ४. सेवाग्राहीको नाम/थर (Full Name) *
+                  {t('col_4_name')} *
                 </label>
                 <input
                   type="text"
                   value={formData.visitor_name}
                   onChange={(e) => setFormData({ ...formData, visitor_name: e.target.value })}
-                  placeholder="उदा: सुजन राई"
+                  placeholder={language === 'ne' ? 'उदा: सुजन राई' : 'e.g. Sujan Rai'}
                   className="w-full text-xs border border-zinc-200 rounded p-2 outline-none focus:border-zinc-800"
                   required
                 />
@@ -172,13 +173,13 @@ export const VisitorRegistration: React.FC<VisitorRegistrationProps> = ({ onNavi
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-[11px] font-medium text-zinc-700 mb-1">
-                    ५. ठेगाना (Address) *
+                    {t('col_5_address')} *
                   </label>
                   <input
                     type="text"
                     value={formData.address}
                     onChange={(e) => setFormData({ ...formData, address: e.target.value })}
-                    placeholder="उदा: खोटाङ (हाल: काठमाडौँ)"
+                    placeholder={language === 'ne' ? 'उदा: खोटाङ (हाल: काठमाडौँ)' : 'e.g. Khotang / Biratnagar'}
                     className="w-full text-xs border border-zinc-200 rounded p-2 outline-none focus:border-zinc-800"
                     required
                   />
@@ -186,13 +187,13 @@ export const VisitorRegistration: React.FC<VisitorRegistrationProps> = ({ onNavi
 
                 <div>
                   <label className="block text-[11px] font-medium text-zinc-700 mb-1">
-                    ६. मोबाइल नं. (Mobile No.) *
+                    {t('col_6_mobile')} *
                   </label>
                   <input
                     type="text"
                     value={formData.mobile_number}
                     onChange={(e) => setFormData({ ...formData, mobile_number: e.target.value })}
-                    placeholder="उदा: ९८४६४४२१२०"
+                    placeholder="984XXXXXXX"
                     className="w-full text-xs border border-zinc-200 rounded p-2 outline-none focus:border-zinc-800 font-mono"
                     required
                   />
@@ -201,13 +202,13 @@ export const VisitorRegistration: React.FC<VisitorRegistrationProps> = ({ onNavi
 
               <div>
                 <label className="block text-[11px] font-medium text-zinc-700 mb-1">
-                  ७. सवारी साधन (Vehicle)
+                  {t('col_7_vehicle')}
                 </label>
                 <input
                   type="text"
                   value={formData.vehicle_used}
                   onChange={(e) => setFormData({ ...formData, vehicle_used: e.target.value })}
-                  placeholder="उदा: पैदल, बा २ ज ४५६७ वा -"
+                  placeholder={language === 'ne' ? 'उदा: पैदल, बा २ ज ४५६७ वा -' : 'e.g. On Foot / Motorcycle'}
                   className="w-full text-xs border border-zinc-200 rounded p-2 outline-none focus:border-zinc-800"
                 />
               </div>
@@ -216,14 +217,14 @@ export const VisitorRegistration: React.FC<VisitorRegistrationProps> = ({ onNavi
             {/* Purpose / Statement */}
             <div className="pt-2 border-t border-zinc-100">
               <label className="block text-[11px] font-semibold text-zinc-800 mb-1">
-                ८. काम (उद्देश्य/व्यहोरा) - Statement of Purpose *
+                {t('col_8_purpose')} *
               </label>
               <textarea
                 rows={3}
                 value={formData.work_description}
                 onChange={(e) => setFormData({ ...formData, work_description: e.target.value })}
-                placeholder="सेवाग्राहीको काम वा उजुरीको विवरण प्रविष्ट गर्नुहोस् (उदा: नाता प्रमाणित सिफारिस, लेनदेन सम्बन्धी छलफल)..."
-                className="w-full text-xs border border-zinc-200 rounded p-2.5 outline-none focus:border-zinc-800 leading-relaxed"
+                placeholder={language === 'ne' ? 'सेवाग्राहीको काम वा उजुरीको विवरण प्रविष्ट गर्नुहोस् (उदा: नाता प्रमाणित सिफारिस, लेनदेन सम्बन्धी छलफल)...' : 'Describe the citizen visit purpose or complaint details...'}
+                className="w-full text-xs border border-zinc-200 rounded p-2.5 outline-none focus:border-zinc-800 leading-relaxed resize-none"
                 required
               />
             </div>
@@ -232,7 +233,7 @@ export const VisitorRegistration: React.FC<VisitorRegistrationProps> = ({ onNavi
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className="block text-[11px] font-medium text-zinc-700 mb-1">
-                  ९. सम्बन्धित शाखा (Section) *
+                  {t('col_9_dept')} *
                 </label>
                 <input
                   type="text"
@@ -245,13 +246,13 @@ export const VisitorRegistration: React.FC<VisitorRegistrationProps> = ({ onNavi
 
               <div>
                 <label className="block text-[11px] font-medium text-zinc-700 mb-1">
-                  सम्बन्धित अधिकारी (Officer)
+                  {language === 'ne' ? 'सम्बन्धित अधिकारी (Officer)' : 'Concerned Officer'}
                 </label>
                 <input
                   type="text"
                   value={formData.concerned_officer}
                   onChange={(e) => setFormData({ ...formData, concerned_officer: e.target.value })}
-                  placeholder="उदा: प्रशासन अधिकृत"
+                  placeholder={language === 'ne' ? 'उदा: प्रशासन अधिकृत' : 'e.g. Admin Officer'}
                   className="w-full text-xs border border-zinc-200 rounded p-2 outline-none focus:border-zinc-800"
                 />
               </div>
@@ -261,22 +262,22 @@ export const VisitorRegistration: React.FC<VisitorRegistrationProps> = ({ onNavi
             <div className="grid grid-cols-2 gap-3 pt-2 border-t border-zinc-100">
               <div>
                 <label className="block text-[11px] font-medium text-zinc-700 mb-1">
-                  १०. काम भए/नभएको (Status)
+                  {t('col_10_status')}
                 </label>
                 <select
                   value={formData.work_status}
                   onChange={(e) => setFormData({ ...formData, work_status: e.target.value })}
                   className="w-full text-xs border border-zinc-200 rounded p-2 outline-none focus:border-zinc-800 bg-white"
                 >
-                  <option value="काम भएको">काम भएको (Completed)</option>
-                  <option value="काम नभएको">काम नभएको (Not Completed)</option>
-                  <option value="प्रक्रियामा">प्रक्रियामा (In Progress)</option>
+                  <option value="काम भएको">{language === 'ne' ? 'काम भएको (Completed)' : 'Completed'}</option>
+                  <option value="काम नभएको">{language === 'ne' ? 'काम नभएको (Not Completed)' : 'Not Completed / Delayed'}</option>
+                  <option value="प्रक्रियामा">{language === 'ne' ? 'प्रक्रियामा (In Progress)' : 'In Progress'}</option>
                 </select>
               </div>
 
               <div>
                 <label className="block text-[11px] font-medium text-zinc-700 mb-1">
-                  १४. कै. (Remarks)
+                  {t('col_14_remarks')}
                 </label>
                 <input
                   type="text"
@@ -288,29 +289,29 @@ export const VisitorRegistration: React.FC<VisitorRegistrationProps> = ({ onNavi
             </div>
 
             {formData.work_status === 'काम नभएको' && (
-              <div className="p-3 bg-rose-50/60 rounded-md border border-rose-200 space-y-2">
+              <div className="p-3 bg-zinc-50 rounded-md border border-zinc-200 space-y-2">
                 <div>
-                  <label className="block text-[11px] font-medium text-rose-800 mb-1">
-                    ११. काम नहुनको कारण (Delay Reason)
+                  <label className="block text-[11px] font-medium text-zinc-800 mb-1">
+                    {t('col_11_delay_reason')}
                   </label>
                   <input
                     type="text"
                     value={formData.delay_reason}
                     onChange={(e) => setFormData({ ...formData, delay_reason: e.target.value })}
-                    placeholder="कागजात अपुग वा कारण..."
-                    className="w-full text-xs border border-rose-200 rounded p-1.5 outline-none bg-white"
+                    placeholder={language === 'ne' ? 'कागजात अपुग वा कारण...' : 'Reason for delay...'}
+                    className="w-full text-xs border border-zinc-200 rounded p-1.5 outline-none bg-white"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-medium text-rose-800 mb-1">
-                    १२. पुनः आउने मिति (Next Visit Date)
+                  <label className="block text-[11px] font-medium text-zinc-800 mb-1">
+                    {t('col_12_next_date')}
                   </label>
                   <input
                     type="text"
                     value={formData.follow_up_date_bs}
                     onChange={(e) => setFormData({ ...formData, follow_up_date_bs: e.target.value })}
-                    placeholder="२०८१।०६।०२"
-                    className="w-full text-xs border border-rose-200 rounded p-1.5 outline-none bg-white font-mono"
+                    placeholder="2081/06/02"
+                    className="w-full text-xs border border-zinc-200 rounded p-1.5 outline-none bg-white font-mono"
                   />
                 </div>
               </div>
@@ -323,7 +324,7 @@ export const VisitorRegistration: React.FC<VisitorRegistrationProps> = ({ onNavi
                 onClick={() => onNavigate('visitors')}
                 className="px-3.5 py-1.5 border border-zinc-200 rounded-md text-xs font-medium text-zinc-600 hover:bg-zinc-50 transition"
               >
-                रद्द गर्नुहोस्
+                {t('action_cancel')}
               </button>
               <button
                 type="submit"
@@ -331,21 +332,21 @@ export const VisitorRegistration: React.FC<VisitorRegistrationProps> = ({ onNavi
                 className="px-4 py-1.5 bg-zinc-900 hover:bg-zinc-800 disabled:bg-zinc-400 text-white rounded-md text-xs font-medium shadow-xs transition flex items-center gap-1.5"
               >
                 <Save className="w-3.5 h-3.5" />
-                <span>{submitting ? 'दर्ता हुँदैछ...' : 'दर्ता सुरक्षित गर्नुहोस्'}</span>
+                <span>{submitting ? (language === 'ne' ? 'दर्ता हुँदैछ...' : 'Saving...') : t('reg_submit_btn')}</span>
               </button>
             </div>
           </form>
         </div>
 
-        {/* Right Recommendation Panel (5 cols) - Minimal & Clean */}
+        {/* Right Recommendation Panel (5 cols) */}
         <div className="lg:col-span-5 bg-white p-5 rounded-lg border border-zinc-200 shadow-2xs space-y-4">
           <div className="flex items-center justify-between pb-2.5 border-b border-zinc-100">
             <span className="text-xs font-semibold text-zinc-900">
-              नजिर तथा शाखा सिफारिस (Case Precedents)
+              {t('reg_ai_precedent_title')}
             </span>
             {isAiLoading && (
               <span className="text-[10px] text-zinc-400 font-mono">
-                खोजिँदैछ...
+                {language === 'ne' ? 'खोजिँदैछ...' : 'Searching...'}
               </span>
             )}
           </div>
@@ -355,8 +356,8 @@ export const VisitorRegistration: React.FC<VisitorRegistrationProps> = ({ onNavi
               {/* Suggestion Card */}
               <div className="p-3.5 bg-zinc-50 rounded-lg border border-zinc-200 space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] text-zinc-500 font-medium">सिफारिस शाखा</span>
-                  <span className="text-[10px] font-mono text-emerald-700 bg-emerald-50 px-1.5 py-0.2 rounded border border-emerald-200/50">
+                  <span className="text-[11px] text-zinc-500 font-medium">{language === 'ne' ? 'सिफारिस शाखा' : 'Recommended Branch'}</span>
+                  <span className="text-[10px] font-mono text-zinc-800 bg-zinc-200 px-1.5 py-0.2 rounded font-medium">
                     {aiSuggestions.topConfidence} Confidence
                   </span>
                 </div>
@@ -367,7 +368,7 @@ export const VisitorRegistration: React.FC<VisitorRegistrationProps> = ({ onNavi
 
                 {aiSuggestions.recommendedOfficer && (
                   <div className="text-[11px] text-zinc-600">
-                    जिम्मेवार अधिकृत: <span className="font-medium text-zinc-800">{aiSuggestions.recommendedOfficer}</span>
+                    {language === 'ne' ? 'जिम्मेवार अधिकृत:' : 'Officer:'} <span className="font-medium text-zinc-800">{aiSuggestions.recommendedOfficer}</span>
                   </div>
                 )}
 
@@ -381,14 +382,14 @@ export const VisitorRegistration: React.FC<VisitorRegistrationProps> = ({ onNavi
                   className="w-full mt-1.5 bg-white hover:bg-zinc-100 text-zinc-800 border border-zinc-300 text-xs font-medium py-1.5 px-3 rounded shadow-2xs transition flex items-center justify-center gap-1.5"
                 >
                   <Check className="w-3.5 h-3.5 text-emerald-600" />
-                  <span>फारममा लागू गर्नुहोस् (Apply to Form)</span>
+                  <span>{t('reg_fill_precedent')}</span>
                 </button>
               </div>
 
               {/* Similar Precedent Rows */}
               <div>
                 <span className="text-[10px] font-semibold text-zinc-400 uppercase tracking-wider block mb-2">
-                  विगतका समान नजिरहरू
+                  {language === 'ne' ? 'विगतका समान नजिरहरू' : 'Historical Precedents'}
                 </span>
 
                 <div className="space-y-2">
@@ -399,17 +400,17 @@ export const VisitorRegistration: React.FC<VisitorRegistrationProps> = ({ onNavi
                     >
                       <div className="flex items-center justify-between">
                         <span className="font-medium text-zinc-900">
-                          क्र.सं. {toNepaliDigits(m.sn)} — {m.visitor_name}
+                          #{formatNum(m.sn)} — {m.visitor_name}
                         </span>
                         <span className="text-[10px] font-mono text-zinc-500">
-                          {m.similarity_percentage}% समानता
+                          {m.similarity_percentage}% {language === 'ne' ? 'समानता' : 'match'}
                         </span>
                       </div>
-                      <p className="text-[11px] text-zinc-600 line-clamp-2">
+                      <p className="text-[11px] text-zinc-600 line-clamp-2 font-normal">
                         {m.work_description}
                       </p>
                       <div className="flex items-center justify-between text-[10px] text-zinc-400 pt-1">
-                        <span>शाखा: {m.concerned_department}</span>
+                        <span>{m.concerned_department}</span>
                         <span className="text-emerald-700 font-medium">{m.work_status}</span>
                       </div>
                     </div>
@@ -418,9 +419,9 @@ export const VisitorRegistration: React.FC<VisitorRegistrationProps> = ({ onNavi
               </div>
             </div>
           ) : (
-            <div className="py-12 text-center text-zinc-400 text-xs space-y-2">
+            <div className="py-12 text-center text-zinc-400 text-xs space-y-2 font-normal">
               <p>
-                बायाँ फारममा कामको उद्देश्य प्रविष्ट गर्नासाथ प्रणालीले पूर्व दर्ता किताबका समान घटनाहरू र उपयुक्त शाखा सिफारिस गर्नेछ।
+                {t('reg_ai_precedent_desc')}
               </p>
             </div>
           )}

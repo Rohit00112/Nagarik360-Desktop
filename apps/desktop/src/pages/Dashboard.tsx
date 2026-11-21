@@ -1,18 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import { 
   Plus, 
-  ArrowRight, 
   Search, 
-  LogOut,
-  RefreshCw,
-  BookOpen,
-  Printer,
+  RefreshCw, 
+  BookOpen, 
+  Printer, 
   X,
-  FileSpreadsheet
+  UserCheck
 } from 'lucide-react';
 import { VisitorEntry } from '../lib/types';
 import { fetchVisitors, updateVisitor } from '../lib/api';
-import { toNepaliDigits } from '../lib/nepaliDate';
+import { useLanguage } from '../context/LanguageContext';
 import { NavTab } from '../components/layout/Sidebar';
 
 interface DashboardProps {
@@ -20,6 +18,7 @@ interface DashboardProps {
 }
 
 export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
+  const { language, t, formatNum, formatDate } = useLanguage();
   const [visitors, setVisitors] = useState<VisitorEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
@@ -58,10 +57,10 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
       await updateVisitor(id, { checkout: true });
       await loadData();
       if (selectedVisitor && (selectedVisitor.id === id || String(selectedVisitor.sn) === id)) {
-        setSelectedVisitor(prev => prev ? { ...prev, departure_time: 'भर्खरै गएको' } : null);
+        setSelectedVisitor(prev => prev ? { ...prev, departure_time: language === 'ne' ? 'भर्खरै गएको' : 'Just Departed' } : null);
       }
     } catch (err: any) {
-      alert(`त्रुटि: ${err.message || 'अद्यावधिक हुन सकेन'}`);
+      alert(`Error: ${err.message || 'Could not update'}`);
     } finally {
       setCheckoutLoadingId(null);
     }
@@ -81,15 +80,15 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
   });
 
   return (
-    <div className="p-6 max-w-7xl mx-auto space-y-5">
+    <div className="p-6 max-w-7xl mx-auto space-y-5 font-sans">
       {/* Top Action Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-zinc-200">
         <div>
           <h1 className="text-lg font-semibold text-zinc-900 tracking-tight">
-            कार्यसम्पादन ड्यासबोर्ड (Operational Overview)
+            {language === 'ne' ? 'कार्यसम्पादन ड्यासबोर्ड (Operational Overview)' : 'Operational Dashboard'}
           </h1>
           <p className="text-xs text-zinc-500 mt-0.5">
-            सेवाग्राही दर्ता, शाखागत कार्यप्रवाह तथा प्रगति अनुगमन
+            {language === 'ne' ? 'सेवाग्राही दर्ता, शाखागत कार्यप्रवाह तथा प्रगति अनुगमन' : 'Citizen visitor log, departmental allocations and follow-ups'}
           </p>
         </div>
 
@@ -99,7 +98,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
             className="flex items-center gap-1.5 bg-zinc-900 hover:bg-zinc-800 text-white px-3 py-1.5 rounded-md text-xs font-medium shadow-xs transition"
           >
             <Plus className="w-3.5 h-3.5" />
-            <span>नयाँ दर्ता (New Entry)</span>
+            <span>{t('dash_quick_register')}</span>
           </button>
 
           <button
@@ -107,7 +106,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
             className="flex items-center gap-1.5 bg-white hover:bg-zinc-50 text-zinc-700 border border-zinc-200 px-3 py-1.5 rounded-md text-xs font-medium shadow-xs transition"
           >
             <BookOpen className="w-3.5 h-3.5 text-zinc-500" />
-            <span>दर्ता पुस्तिका (14-Col)</span>
+            <span>{t('dash_full_ledger')}</span>
           </button>
         </div>
       </div>
@@ -120,21 +119,21 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
           className={`p-3.5 rounded-lg border cursor-pointer transition ${
             activeFilter === 'all'
               ? 'bg-zinc-900 text-white border-zinc-900 shadow-xs'
-              : 'bg-white hover:border-zinc-300 text-zinc-900 border-zinc-200 shadow-2xs'
+              : 'bg-white hover:border-zinc-300 text-zinc-900 border-zinc-200'
           }`}
         >
           <div className="flex items-center justify-between">
-            <span className={`text-[11px] font-medium ${activeFilter === 'all' ? 'text-zinc-400' : 'text-zinc-500'}`}>
-              कुल दर्ता (Total)
+            <span className={`text-xs font-medium ${activeFilter === 'all' ? 'text-zinc-300' : 'text-zinc-500'}`}>
+              {t('metric_total')}
             </span>
             <span className={`text-[10px] font-mono px-1.5 py-0.2 rounded ${
               activeFilter === 'all' ? 'bg-zinc-800 text-zinc-300' : 'bg-zinc-100 text-zinc-600'
             }`}>
-              १०
+              {formatNum(stats.total)}
             </span>
           </div>
           <div className="text-2xl font-bold tracking-tight mt-1">
-            {toNepaliDigits(stats.total)}
+            {formatNum(stats.total)}
           </div>
         </div>
 
@@ -143,22 +142,22 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
           onClick={() => setActiveFilter('completed')}
           className={`p-3.5 rounded-lg border cursor-pointer transition ${
             activeFilter === 'completed'
-              ? 'bg-emerald-900 text-white border-emerald-900 shadow-xs'
-              : 'bg-white hover:border-zinc-300 text-zinc-900 border-zinc-200 shadow-2xs'
+              ? 'bg-zinc-900 text-white border-zinc-900 shadow-xs'
+              : 'bg-white hover:border-zinc-300 text-zinc-900 border-zinc-200'
           }`}
         >
           <div className="flex items-center justify-between">
-            <span className={`text-[11px] font-medium ${activeFilter === 'completed' ? 'text-emerald-300' : 'text-zinc-500'}`}>
-              सम्पन्न (Done)
+            <span className={`text-xs font-medium ${activeFilter === 'completed' ? 'text-zinc-300' : 'text-zinc-500'}`}>
+              {t('metric_completed')}
             </span>
             <span className={`text-[10px] font-mono px-1.5 py-0.2 rounded ${
-              activeFilter === 'completed' ? 'bg-emerald-800 text-emerald-100' : 'bg-emerald-50 text-emerald-700'
+              activeFilter === 'completed' ? 'bg-zinc-800 text-zinc-300' : 'bg-emerald-50 text-emerald-700'
             }`}>
               {Math.round((stats.done / (stats.total || 1)) * 100)}%
             </span>
           </div>
           <div className={`text-2xl font-bold tracking-tight mt-1 ${activeFilter === 'completed' ? 'text-white' : 'text-emerald-700'}`}>
-            {toNepaliDigits(stats.done)}
+            {formatNum(stats.done)}
           </div>
         </div>
 
@@ -167,22 +166,22 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
           onClick={() => setActiveFilter('pending')}
           className={`p-3.5 rounded-lg border cursor-pointer transition ${
             activeFilter === 'pending'
-              ? 'bg-rose-900 text-white border-rose-900 shadow-xs'
-              : 'bg-white hover:border-zinc-300 text-zinc-900 border-zinc-200 shadow-2xs'
+              ? 'bg-zinc-900 text-white border-zinc-900 shadow-xs'
+              : 'bg-white hover:border-zinc-300 text-zinc-900 border-zinc-200'
           }`}
         >
           <div className="flex items-center justify-between">
-            <span className={`text-[11px] font-medium ${activeFilter === 'pending' ? 'text-rose-300' : 'text-zinc-500'}`}>
-              बाँकी / ढिलाइ (Pending)
+            <span className={`text-xs font-medium ${activeFilter === 'pending' ? 'text-zinc-300' : 'text-zinc-500'}`}>
+              {t('metric_delayed')}
             </span>
             <span className={`text-[10px] font-mono px-1.5 py-0.2 rounded ${
-              activeFilter === 'pending' ? 'bg-rose-800 text-rose-100' : 'bg-rose-50 text-rose-700'
+              activeFilter === 'pending' ? 'bg-zinc-800 text-zinc-300' : 'bg-rose-50 text-rose-700'
             }`}>
-              {stats.notDone}
+              {formatNum(stats.notDone)}
             </span>
           </div>
           <div className={`text-2xl font-bold tracking-tight mt-1 ${activeFilter === 'pending' ? 'text-white' : 'text-rose-700'}`}>
-            {toNepaliDigits(stats.notDone)}
+            {formatNum(stats.notDone)}
           </div>
         </div>
 
@@ -191,47 +190,47 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
           onClick={() => setActiveFilter('on_premises')}
           className={`p-3.5 rounded-lg border cursor-pointer transition ${
             activeFilter === 'on_premises'
-              ? 'bg-blue-900 text-white border-blue-900 shadow-xs'
-              : 'bg-white hover:border-zinc-300 text-zinc-900 border-zinc-200 shadow-2xs'
+              ? 'bg-zinc-900 text-white border-zinc-900 shadow-xs'
+              : 'bg-white hover:border-zinc-300 text-zinc-900 border-zinc-200'
           }`}
         >
           <div className="flex items-center justify-between">
-            <span className={`text-[11px] font-medium ${activeFilter === 'on_premises' ? 'text-blue-300' : 'text-zinc-500'}`}>
-              कार्यालय भित्र (Inside)
+            <span className={`text-xs font-medium ${activeFilter === 'on_premises' ? 'text-zinc-300' : 'text-zinc-500'}`}>
+              {t('metric_active')}
             </span>
             <span className={`text-[10px] font-mono px-1.5 py-0.2 rounded ${
-              activeFilter === 'on_premises' ? 'bg-blue-800 text-blue-100' : 'bg-blue-50 text-blue-700'
+              activeFilter === 'on_premises' ? 'bg-zinc-800 text-zinc-300' : 'bg-zinc-100 text-zinc-700'
             }`}>
-              {stats.onPremises}
+              {formatNum(stats.onPremises)}
             </span>
           </div>
-          <div className={`text-2xl font-bold tracking-tight mt-1 ${activeFilter === 'on_premises' ? 'text-white' : 'text-blue-700'}`}>
-            {toNepaliDigits(stats.onPremises)}
+          <div className={`text-2xl font-bold tracking-tight mt-1 ${activeFilter === 'on_premises' ? 'text-white' : 'text-zinc-900'}`}>
+            {formatNum(stats.onPremises)}
           </div>
         </div>
       </div>
 
       {/* Main Table Section */}
-      <div className="bg-white rounded-lg border border-zinc-200 shadow-2xs overflow-hidden">
+      <div className="bg-white rounded-lg border border-zinc-200 overflow-hidden">
         {/* Table Filter Toolbar */}
         <div className="p-3 border-b border-zinc-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-zinc-50/50">
           <div className="flex items-center gap-1.5">
             {[
-              { key: 'all', label: 'सबै (All)', count: stats.total },
-              { key: 'completed', label: 'सम्पन्न (Done)', count: stats.done },
-              { key: 'pending', label: 'बाँकी (Pending)', count: stats.notDone },
-              { key: 'on_premises', label: 'कार्यालय भित्र (Inside)', count: stats.onPremises },
+              { key: 'all', label: t('tab_all'), count: stats.total },
+              { key: 'completed', label: t('tab_completed'), count: stats.done },
+              { key: 'pending', label: t('tab_delayed'), count: stats.notDone },
+              { key: 'on_premises', label: t('tab_on_premises'), count: stats.onPremises },
             ].map(tab => (
               <button
                 key={tab.key}
                 onClick={() => setActiveFilter(tab.key as any)}
                 className={`px-2.5 py-1 rounded-md text-xs font-medium transition ${
                   activeFilter === tab.key
-                    ? 'bg-white text-zinc-900 border border-zinc-300 shadow-2xs font-semibold'
+                    ? 'bg-zinc-900 text-white font-medium'
                     : 'text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100'
                 }`}
               >
-                {tab.label} <span className="text-[10px] text-zinc-600 font-mono">({toNepaliDigits(tab.count)})</span>
+                {tab.label} <span className="text-[10px] font-mono">({formatNum(tab.count)})</span>
               </button>
             ))}
           </div>
@@ -241,140 +240,109 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
               <Search className="w-3.5 h-3.5 text-zinc-400 absolute left-2.5 top-2.5" />
               <input
                 type="text"
-                placeholder="खोजी गर्नुहोस्..."
+                placeholder={language === 'ne' ? 'सेवाग्राही खोज्नुहोस्...' : 'Search visitor...'}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-8 pr-7 py-1 text-xs border border-zinc-200 rounded-md w-48 focus:outline-none focus:border-zinc-800 bg-white"
+                className="pl-8 pr-3 py-1 text-xs border border-zinc-200 rounded-md bg-white outline-none focus:border-zinc-400 w-48 text-zinc-900"
               />
-              {searchTerm && (
-                <button
-                  onClick={() => setSearchTerm('')}
-                  className="absolute right-2 top-2 text-zinc-400 hover:text-zinc-600"
-                >
-                  <X className="w-3 h-3" />
-                </button>
-              )}
             </div>
-
             <button
-              onClick={() => onNavigate('visitors')}
-              className="text-xs font-medium text-zinc-600 hover:text-zinc-900 flex items-center gap-1 px-2 py-1 rounded hover:bg-zinc-100 transition"
+              onClick={loadData}
+              title={t('action_refresh')}
+              className="p-1.5 text-zinc-600 hover:text-zinc-900 bg-white border border-zinc-200 rounded-md transition"
             >
-              <span>पूर्ण तालिका</span>
-              <ArrowRight className="w-3 h-3" />
+              <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
             </button>
           </div>
         </div>
 
-        {/* Minimal Table */}
+        {/* Live Ledger Table */}
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
-            <thead className="bg-zinc-50 text-zinc-600 font-medium border-b border-zinc-200 select-none">
+            <thead className="bg-zinc-50 text-zinc-600 font-semibold border-b border-zinc-200">
               <tr>
-                <th className="py-2.5 px-3 w-12 text-center font-mono">क्र.सं.</th>
-                <th className="py-2.5 px-3 w-28">मिति र समय</th>
-                <th className="py-2.5 px-3 w-40">सेवाग्राहीको नाम</th>
-                <th className="py-2.5 px-3 w-28 font-mono">सम्पर्क</th>
-                <th className="py-2.5 px-3 min-w-[200px]">काम (उद्देश्य/व्यहोरा)</th>
-                <th className="py-2.5 px-3 w-36">सम्बन्धित शाखा</th>
-                <th className="py-2.5 px-3 w-24 text-center">स्थिति</th>
-                <th className="py-2.5 px-3 w-24 text-center">प्रस्थान</th>
+                <th className="py-2.5 px-3 w-12 text-center whitespace-nowrap">{t('col_1_sn')}</th>
+                <th className="py-2.5 px-3 min-w-[130px] whitespace-nowrap">{t('col_2_arrival')}</th>
+                <th className="py-2.5 px-3 min-w-[140px] whitespace-nowrap">{t('col_4_name')}</th>
+                <th className="py-2.5 px-3 min-w-[110px] whitespace-nowrap">{t('col_6_mobile')}</th>
+                <th className="py-2.5 px-3 min-w-[200px]">{t('col_8_purpose')}</th>
+                <th className="py-2.5 px-3 min-w-[140px] whitespace-nowrap">{t('col_9_dept')}</th>
+                <th className="py-2.5 px-3 w-28 text-center whitespace-nowrap">{t('col_10_status')}</th>
+                <th className="py-2.5 px-3 w-24 text-center whitespace-nowrap">{t('col_3_departure')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-zinc-100 text-zinc-800">
               {loading ? (
                 <tr>
                   <td colSpan={8} className="py-10 text-center text-zinc-400">
-                    <RefreshCw className="w-4 h-4 animate-spin mx-auto mb-1.5 text-zinc-500" />
-                    विवरण लोड हुँदैछ...
+                    <RefreshCw className="w-4 h-4 animate-spin mx-auto mb-2 text-zinc-500" />
+                    {language === 'ne' ? 'डेटा लोड हुँदैछ...' : 'Loading data...'}
                   </td>
                 </tr>
               ) : filteredVisitors.length === 0 ? (
                 <tr>
                   <td colSpan={8} className="py-10 text-center text-zinc-400">
-                    कुनै दर्ता रेकर्ड भेटिएन।
+                    {language === 'ne' ? 'कुनै रेकर्ड फेला परेन।' : 'No records found.'}
                   </td>
                 </tr>
               ) : (
                 filteredVisitors.map((v) => {
                   const isDone = v.work_status === 'काम भएको';
                   const isPending = v.work_status === 'काम नभएको';
-                  const isOnPremises = !v.departure_time || v.departure_time === '-' || v.departure_time.trim() === '';
-                  const isCheckingOut = checkoutLoadingId === (v.id || String(v.sn));
+                  const formattedArrival = formatDate(v.arrival_date_bs, v.arrival_time);
 
                   return (
                     <tr 
                       key={v.id || v.sn}
                       onClick={() => setSelectedVisitor(v)}
-                      className="hover:bg-zinc-50 transition-colors cursor-pointer group"
+                      className="hover:bg-zinc-50 transition cursor-pointer group"
                     >
-                      {/* S.N. */}
-                      <td className="py-2 px-3 text-center font-mono font-medium text-zinc-500">
-                        {toNepaliDigits(v.sn)}
+                      <td className="py-2.5 px-3 text-center font-mono font-medium text-zinc-500 whitespace-nowrap">
+                        {formatNum(v.sn)}
                       </td>
-
-                      {/* Date & Time */}
-                      <td className="py-2 px-3">
-                        <div className="font-medium text-zinc-900">{v.arrival_date_bs}</div>
-                        <div className="text-[10px] text-zinc-400 font-mono">{v.arrival_time}</div>
+                      <td className="py-2.5 px-3 whitespace-nowrap">
+                        <div className="font-medium text-zinc-900 nepali-date">{formattedArrival.date}</div>
+                        <div className="text-[11px] text-zinc-500 font-mono">{formattedArrival.time}</div>
                       </td>
-
-                      {/* Visitor Name */}
-                      <td className="py-2 px-3">
-                        <div className="font-semibold text-zinc-900 group-hover:text-zinc-600 transition">
-                          {v.visitor_name}
-                        </div>
-                        <div className="text-[10px] text-zinc-400 truncate max-w-[140px]">
-                          {v.address}
-                        </div>
+                      <td className="py-2.5 px-3 font-semibold text-zinc-900 whitespace-nowrap">
+                        {v.visitor_name}
                       </td>
-
-                      {/* Mobile */}
-                      <td className="py-2 px-3 font-mono text-zinc-600">
-                        {v.mobile_number}
+                      <td className="py-2.5 px-3 font-mono text-zinc-700 whitespace-nowrap">
+                        {formatNum(v.mobile_number)}
                       </td>
-
-                      {/* Purpose */}
-                      <td className="py-2 px-3 text-zinc-700 leading-snug">
+                      <td className="py-2.5 px-3 text-zinc-700 line-clamp-1 max-w-xs font-normal">
                         {v.work_description}
                       </td>
-
-                      {/* Department */}
-                      <td className="py-2 px-3">
-                        <div className="font-medium text-zinc-800">{v.concerned_department}</div>
-                        {v.concerned_officer && v.concerned_officer !== '-' && (
-                          <div className="text-[10px] text-zinc-600">{v.concerned_officer}</div>
+                      <td className="py-2.5 px-3 text-zinc-800 whitespace-nowrap">
+                        <div className="font-medium text-zinc-900">{v.concerned_department}</div>
+                        {v.concerned_officer && (
+                          <div className="text-[11px] text-zinc-500">{v.concerned_officer}</div>
                         )}
                       </td>
-
-                      {/* Status */}
-                      <td className="py-2 px-3 text-center">
-                        <span className={`inline-block px-2 py-0.5 rounded text-[10px] font-medium ${
+                      <td className="py-2.5 px-3 text-center whitespace-nowrap">
+                        <span className={`inline-block px-2 py-0.5 rounded text-[11px] font-medium border ${
                           isDone 
-                            ? 'bg-emerald-50 text-emerald-700 border border-emerald-200/50' 
+                            ? 'bg-emerald-50 text-emerald-700 border-emerald-200/60' 
                             : isPending 
-                            ? 'bg-rose-50 text-rose-700 border border-rose-200/50' 
-                            : 'bg-amber-50 text-amber-700 border border-amber-200/50'
+                            ? 'bg-rose-50 text-rose-700 border-rose-200/60' 
+                            : 'bg-amber-50 text-amber-700 border-amber-200/60'
                         }`}>
-                          {v.work_status}
+                          {isDone ? t('status_completed') : isPending ? t('status_delayed') : t('status_in_progress')}
                         </span>
                       </td>
-
-                      {/* Checkout */}
-                      <td className="py-2 px-3 text-center" onClick={(e) => e.stopPropagation()}>
-                        {isOnPremises ? (
+                      <td className="py-2.5 px-3 text-center whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
+                        {v.departure_time && v.departure_time !== '-' && v.departure_time.trim() !== '' ? (
+                          <span className="font-mono text-zinc-700 text-xs">
+                            {formatDate('', v.departure_time).time || v.departure_time}
+                          </span>
+                        ) : (
                           <button
                             onClick={(e) => handleCheckout(v, e)}
-                            disabled={isCheckingOut}
-                            title="प्रस्थान समय प्रमाणित गर्नुहोस्"
-                            className="text-amber-800 hover:text-amber-900 bg-amber-50 hover:bg-amber-100 border border-amber-200 px-2 py-0.5 rounded text-[10px] font-medium transition"
+                            disabled={checkoutLoadingId === (v.id || String(v.sn))}
+                            className="px-2 py-0.5 rounded text-[11px] font-medium bg-zinc-100 hover:bg-zinc-200 text-zinc-800 border border-zinc-200 transition"
                           >
-                            {isCheckingOut ? '...' : 'प्रस्थान'}
+                            {checkoutLoadingId === (v.id || String(v.sn)) ? '...' : t('action_depart')}
                           </button>
-                        ) : (
-                          <span className="font-mono text-zinc-500 text-[11px]">
-                            {v.departure_time}
-                          </span>
                         )}
                       </td>
                     </tr>
@@ -386,134 +354,95 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
         </div>
       </div>
 
-      {/* Slide-over Inspector Drawer for Selected Visitor */}
+      {/* Slide-over Inspector Drawer for Citizen Details */}
       {selectedVisitor && (
-        <div className="fixed inset-0 bg-zinc-900/30 backdrop-blur-2xs flex justify-end z-50 animate-in fade-in duration-150">
-          <div className="bg-white w-full max-w-lg h-full shadow-xl border-l border-zinc-200 flex flex-col justify-between animate-in slide-in-from-right duration-200">
-            {/* Drawer Header */}
-            <div className="p-4 border-b border-zinc-200 flex items-center justify-between bg-zinc-50">
+        <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50">
+          <div className="bg-white rounded-lg shadow-xl border border-zinc-200 w-full max-w-xl overflow-hidden">
+            <div className="px-5 py-3.5 border-b border-zinc-200 flex items-center justify-between">
               <div>
-                <span className="text-[10px] font-mono font-medium text-zinc-500 uppercase tracking-wider">
-                  दर्ता विवरण पत्र (Slip) #{selectedVisitor.sn}
+                <span className="font-mono text-xs text-zinc-500">
+                  {language === 'ne' ? `क्र.सं. ${formatNum(selectedVisitor.sn)}` : `S.N. ${formatNum(selectedVisitor.sn)}`}
                 </span>
-                <h3 className="text-sm font-semibold text-zinc-900 mt-0.5">
-                  {selectedVisitor.visitor_name}
-                </h3>
+                <h3 className="text-sm font-semibold text-zinc-900">{selectedVisitor.visitor_name}</h3>
               </div>
               <button 
                 onClick={() => setSelectedVisitor(null)}
-                className="p-1 text-zinc-400 hover:text-zinc-700 rounded hover:bg-zinc-200/60 transition"
+                className="text-zinc-400 hover:text-zinc-700 p-1"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            {/* Drawer Content */}
-            <div className="p-5 space-y-4 overflow-y-auto flex-1 text-xs">
-              <div className="grid grid-cols-2 gap-3 p-3 bg-zinc-50 rounded-lg border border-zinc-200">
+            <div className="p-5 space-y-4 text-xs">
+              <div className="grid grid-cols-2 gap-3 p-3 bg-zinc-50 rounded border border-zinc-200">
                 <div>
-                  <span className="text-[10px] text-zinc-600 block">सम्पर्क नम्बर</span>
-                  <span className="font-mono font-medium text-zinc-900">{selectedVisitor.mobile_number}</span>
-                </div>
-                <div>
-                  <span className="text-[10px] text-zinc-600 block">ठेगाना</span>
+                  <span className="text-zinc-500 block">{t('col_5_address')}</span>
                   <span className="font-medium text-zinc-900">{selectedVisitor.address}</span>
                 </div>
                 <div>
-                  <span className="text-[10px] text-zinc-600 block">सवारी साधन</span>
-                  <span className="text-zinc-800">{selectedVisitor.vehicle_used || '-'}</span>
+                  <span className="text-zinc-500 block">{t('col_6_mobile')}</span>
+                  <span className="font-mono text-zinc-900">{formatNum(selectedVisitor.mobile_number)}</span>
                 </div>
                 <div>
-                  <span className="text-[10px] text-zinc-600 block">आएको मिति / समय</span>
-                  <span className="font-medium text-zinc-900">{selectedVisitor.arrival_date_bs} ({selectedVisitor.arrival_time})</span>
+                  <span className="text-zinc-500 block">{t('col_2_arrival')}</span>
+                  <span className="font-mono text-zinc-900 nepali-date">
+                    {formatDate(selectedVisitor.arrival_date_bs, selectedVisitor.arrival_time).date} ({formatDate(selectedVisitor.arrival_date_bs, selectedVisitor.arrival_time).time})
+                  </span>
+                </div>
+                <div>
+                  <span className="text-zinc-500 block">{t('col_3_departure')}</span>
+                  <span className="font-mono text-zinc-900">
+                    {selectedVisitor.departure_time || t('status_on_premises')}
+                  </span>
                 </div>
               </div>
 
               <div>
-                <span className="text-[10px] font-semibold text-zinc-500 uppercase tracking-wider block mb-1">
-                  काम (उद्देश्य / व्यहोरा)
-                </span>
-                <div className="p-3 bg-white border border-zinc-200 rounded-lg text-zinc-800 leading-relaxed">
+                <span className="text-zinc-500 block mb-1">{t('col_8_purpose')}</span>
+                <p className="p-2.5 bg-zinc-50 rounded border border-zinc-200 text-zinc-800 leading-relaxed font-normal">
                   {selectedVisitor.work_description}
+                </p>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3 pt-2 border-t border-zinc-100">
+                <div>
+                  <span className="text-zinc-500 block">{t('col_9_dept')}</span>
+                  <span className="font-medium text-zinc-900">{selectedVisitor.concerned_department}</span>
+                </div>
+                <div>
+                  <span className="text-zinc-500 block">{t('col_10_status')}</span>
+                  <span className="font-medium text-zinc-900">{selectedVisitor.work_status}</span>
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <span className="text-[10px] font-semibold text-zinc-500 uppercase tracking-wider block mb-1">
-                    सम्बन्धित शाखा
-                  </span>
-                  <div className="font-semibold text-zinc-900">{selectedVisitor.concerned_department}</div>
-                  {selectedVisitor.concerned_officer && selectedVisitor.concerned_officer !== '-' && (
-                    <div className="text-[11px] text-zinc-500">{selectedVisitor.concerned_officer}</div>
-                  )}
-                </div>
-
-                <div>
-                  <span className="text-[10px] font-semibold text-zinc-500 uppercase tracking-wider block mb-1">
-                    कार्य स्थिति
-                  </span>
-                  <span className={`inline-block px-2.5 py-0.5 rounded text-[11px] font-medium ${
-                    selectedVisitor.work_status === 'काम भएको' 
-                      ? 'bg-emerald-50 text-emerald-700 border border-emerald-200/50' 
-                      : selectedVisitor.work_status === 'काम नभएको' 
-                      ? 'bg-rose-50 text-rose-700 border border-rose-200/50' 
-                      : 'bg-amber-50 text-amber-700 border border-amber-200/50'
-                  }`}>
-                    {selectedVisitor.work_status}
-                  </span>
-                </div>
-              </div>
-
-              {selectedVisitor.delay_reason && selectedVisitor.delay_reason !== '-' && (
-                <div>
-                  <span className="text-[10px] font-semibold text-rose-600 uppercase tracking-wider block mb-1">
-                    काम नहुनको कारण (Delay Reason)
-                  </span>
-                  <div className="p-2.5 bg-rose-50 border border-rose-100 rounded-lg text-rose-800 font-medium">
-                    {selectedVisitor.delay_reason}
-                  </div>
-                </div>
-              )}
-
-              {selectedVisitor.follow_up_progress && selectedVisitor.follow_up_progress !== '-' && (
-                <div>
-                  <span className="text-[10px] font-semibold text-zinc-500 uppercase tracking-wider block mb-1">
-                    फलो-अप प्रगति / समाधान
-                  </span>
-                  <div className="p-2.5 bg-zinc-50 border border-zinc-200 rounded-lg text-zinc-800">
-                    {selectedVisitor.follow_up_progress}
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* Drawer Footer */}
-            <div className="p-3 bg-zinc-50 border-t border-zinc-200 flex items-center justify-between">
-              <button
-                onClick={() => window.print()}
-                className="flex items-center gap-1.5 bg-white hover:bg-zinc-100 text-zinc-700 border border-zinc-200 px-3 py-1.5 rounded-md text-xs font-medium transition"
-              >
-                <Printer className="w-3.5 h-3.5 text-zinc-500" />
-                <span>प्रिन्ट गर्नुहोस्</span>
-              </button>
-
-              <div className="flex items-center gap-2">
-                {(!selectedVisitor.departure_time || selectedVisitor.departure_time === '-') && (
-                  <button
-                    onClick={() => handleCheckout(selectedVisitor)}
-                    className="flex items-center gap-1.5 bg-amber-600 hover:bg-amber-700 text-white px-3 py-1.5 rounded-md text-xs font-medium transition"
-                  >
-                    <LogOut className="w-3.5 h-3.5" />
-                    <span>प्रस्थान प्रमाणित</span>
-                  </button>
-                )}
+              <div className="pt-3 border-t border-zinc-100 flex items-center justify-between">
                 <button
-                  onClick={() => setSelectedVisitor(null)}
-                  className="px-3 py-1.5 bg-zinc-800 hover:bg-zinc-900 text-white text-xs font-medium rounded-md transition"
+                  type="button"
+                  onClick={() => window.print()}
+                  className="px-3 py-1.5 rounded border border-zinc-200 text-xs font-medium text-zinc-700 hover:bg-zinc-50 flex items-center gap-1.5"
                 >
-                  बन्द
+                  <Printer className="w-3.5 h-3.5 text-zinc-500" />
+                  <span>{t('action_print')}</span>
                 </button>
+
+                <div className="flex items-center gap-2">
+                  {(!selectedVisitor.departure_time || selectedVisitor.departure_time === '-') && (
+                    <button
+                      type="button"
+                      onClick={(e) => handleCheckout(selectedVisitor, e)}
+                      className="px-3 py-1.5 rounded bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium"
+                    >
+                      {t('action_depart')}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setSelectedVisitor(null)}
+                    className="px-4 py-1.5 rounded bg-zinc-100 hover:bg-zinc-200 text-zinc-800 text-xs font-medium"
+                  >
+                    {t('action_close')}
+                  </button>
+                </div>
               </div>
             </div>
           </div>

@@ -3,19 +3,17 @@ import {
   Search, 
   Send, 
   ShieldCheck, 
-  Building2, 
-  User, 
-  HelpCircle,
-  Database,
-  CheckCircle2,
-  Copy,
-  Check
+  Database, 
+  CheckCircle2, 
+  Copy, 
+  Check 
 } from 'lucide-react';
 import { fetchAISuggestions, askPoliceAI } from '../lib/api';
 import { AISuggestionResponse } from '../lib/types';
-import { toNepaliDigits } from '../lib/nepaliDate';
+import { useLanguage } from '../context/LanguageContext';
 
 export const AIIntelligence: React.FC = () => {
+  const { language, t, formatNum } = useLanguage();
   const [semanticQuery, setSemanticQuery] = useState('');
   const [similarityResults, setSimilarityResults] = useState<AISuggestionResponse | null>(null);
   const [isSearching, setIsSearching] = useState(false);
@@ -52,14 +50,14 @@ export const AIIntelligence: React.FC = () => {
   };
 
   return (
-    <div className="p-6 max-w-7xl mx-auto space-y-6">
+    <div className="p-6 max-w-7xl mx-auto space-y-6 font-sans">
       {/* Page Header */}
       <div className="pb-4 border-b border-zinc-200">
         <h1 className="text-lg font-semibold text-zinc-900 tracking-tight">
-          केस सेमान्टिक नजिर तथा तथ्याङ्क विश्लेषक (Case Intelligence & Analytics)
+          {t('ai_title')}
         </h1>
         <p className="text-xs text-zinc-500 mt-0.5">
-          हस्तलिखित दर्ता किताब र डिजिटल लेजरमा आधारित ३८४-आयामिक सेमान्टिक खोजी र आधिकारिक तथ्याङ्क विश्लेषण
+          {t('ai_subtitle')}
         </p>
       </div>
 
@@ -69,10 +67,12 @@ export const AIIntelligence: React.FC = () => {
           <div className="bg-white p-5 rounded-lg border border-zinc-200 space-y-4">
             <div>
               <h2 className="text-sm font-semibold text-zinc-900">
-                सेमान्टिक नजिर खोजी (Semantic Precedent Matching)
+                {t('ai_semantic_heading')}
               </h2>
               <p className="text-xs text-zinc-500 mt-0.5">
-                सेवाग्राहीको समस्या वा व्यहोरा प्रविष्ट गर्नुहोस्; प्रणालीले ऐतिहासिक दर्ता किताबका समान केसहरू विश्लेषण गर्दछ।
+                {language === 'ne' 
+                  ? 'सेवाग्राहीको समस्या वा व्यहोरा प्रविष्ट गर्नुहोस्; प्रणालीले ऐतिहासिक दर्ता किताबका समान केसहरू विश्लेषण गर्दछ।' 
+                  : 'Enter visitor problem or statement to discover similar precedents in the physical ledger.'}
               </p>
             </div>
 
@@ -81,7 +81,7 @@ export const AIIntelligence: React.FC = () => {
                 type="text"
                 value={semanticQuery}
                 onChange={(e) => setSemanticQuery(e.target.value)}
-                placeholder="उदा: लेनदेन सम्बन्धी विवाद, नाता प्रमाणित, दुर्घटना बीमा दाबी..."
+                placeholder={language === 'ne' ? 'उदा: लेनदेन सम्बन्धी विवाद, नाता प्रमाणित, दुर्घटना बीमा दाबी...' : 'e.g. Property dispute, relationship verification, lost ID certificate...'}
                 className="flex-1 text-xs bg-zinc-50 border border-zinc-200 rounded px-3 py-2 outline-none focus:border-zinc-400 focus:bg-white text-zinc-900 placeholder:text-zinc-400"
               />
               <button
@@ -90,19 +90,19 @@ export const AIIntelligence: React.FC = () => {
                 className="bg-zinc-900 hover:bg-zinc-800 disabled:bg-zinc-300 text-white text-xs font-medium px-4 py-2 rounded transition flex items-center gap-1.5 shrink-0"
               >
                 <Search className="w-3.5 h-3.5" />
-                <span>{isSearching ? 'खोज्दै...' : 'नजिर खोज्नुहोस्'}</span>
+                <span>{isSearching ? (language === 'ne' ? 'खोज्दै...' : 'Searching...') : t('ai_search_btn')}</span>
               </button>
             </form>
 
             {/* Quick Chips */}
             <div className="flex flex-wrap items-center gap-1.5 text-xs text-zinc-500 pt-1">
-              <span className="text-[11px] text-zinc-400">द्रुत उदाहरण:</span>
+              <span className="text-[11px] text-zinc-400">{language === 'ne' ? 'द्रुत उदाहरण:' : 'Examples:'}</span>
               {[
-                "लेनदेन सम्बन्धी छलफल",
-                "नाता प्रमाणित सिफारिस",
-                "सवारी दुर्घटना सोधपुछ",
-                "नागरिकता हराएको मुचुल्का",
-                "प्रहरी प्रधान भेटघाट"
+                language === 'ne' ? "लेनदेन सम्बन्धी छलफल" : "Financial transaction dispute",
+                language === 'ne' ? "नाता प्रमाणित सिफारिस" : "Relationship verification letter",
+                language === 'ne' ? "सवारी दुर्घटना सोधपुछ" : "Vehicle accident inquiry",
+                language === 'ne' ? "नागरिकता हराएको मुचुल्का" : "Lost citizenship report",
+                language === 'ne' ? "प्रहरी प्रधान भेटघाट" : "Senior officer appointment"
               ].map((chip) => (
                 <button
                   key={chip}
@@ -123,26 +123,26 @@ export const AIIntelligence: React.FC = () => {
                   <div className="flex items-center justify-between">
                     <span className="font-semibold text-zinc-900 flex items-center gap-1.5">
                       <ShieldCheck className="w-4 h-4 text-zinc-700" />
-                      <span>सिफारिस गरिएको कार्यप्रक्रिया</span>
+                      <span>{language === 'ne' ? 'सिफारिस गरिएको कार्यप्रक्रिया' : 'Recommended Action'}</span>
                     </span>
                     <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-zinc-200 text-zinc-800 font-medium">
-                      {similarityResults.topConfidence} विश्वास्यता
+                      {similarityResults.topConfidence} Confidence
                     </span>
                   </div>
 
                   <div className="grid grid-cols-2 gap-2 pt-1 text-xs">
                     <div>
-                      <span className="text-zinc-500">सम्बन्धित शाखा: </span>
+                      <span className="text-zinc-500">{t('col_9_dept')}: </span>
                       <span className="font-semibold text-zinc-900">{similarityResults.recommendedDepartment}</span>
                     </div>
                     {similarityResults.recommendedOfficer && (
                       <div>
-                        <span className="text-zinc-500">जिम्मेवार अधिकृत: </span>
+                        <span className="text-zinc-500">{language === 'ne' ? 'जिम्मेवार अधिकृत:' : 'Officer:'} </span>
                         <span className="font-semibold text-zinc-900">{similarityResults.recommendedOfficer}</span>
                       </div>
                     )}
                   </div>
-                  <p className="text-[11px] text-zinc-600 bg-white p-2 rounded border border-zinc-200/60">
+                  <p className="text-[11px] text-zinc-600 bg-white p-2 rounded border border-zinc-200/60 font-normal">
                     "{similarityResults.summaryReason}"
                   </p>
                 </div>
@@ -150,7 +150,9 @@ export const AIIntelligence: React.FC = () => {
                 {/* Matches List */}
                 <div className="space-y-2.5">
                   <h3 className="text-xs font-semibold text-zinc-700">
-                    विगतका समान दर्ता किताब रेकर्डहरू ({toNepaliDigits(similarityResults.matches.length)})
+                    {language === 'ne' 
+                      ? `विगतका समान दर्ता किताब रेकर्डहरू (${formatNum(similarityResults.matches.length)})` 
+                      : `Matching Historical Ledger Records (${formatNum(similarityResults.matches.length)})`}
                   </h3>
 
                   {similarityResults.matches.map((m) => (
@@ -160,30 +162,30 @@ export const AIIntelligence: React.FC = () => {
                     >
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
-                          <span className="font-mono font-medium text-zinc-500">#{toNepaliDigits(m.sn)}</span>
+                          <span className="font-mono font-medium text-zinc-500">#{formatNum(m.sn)}</span>
                           <span className="font-semibold text-zinc-900">{m.visitor_name}</span>
                         </div>
                         <div className="flex items-center gap-2">
                           <span className="text-[10px] font-mono font-medium px-2 py-0.5 rounded bg-zinc-100 text-zinc-800 border border-zinc-200">
-                            {m.similarity_percentage}% समानता
+                            {formatNum(m.similarity_percentage)}% {language === 'ne' ? 'समानता' : 'match'}
                           </span>
                           <button
                             type="button"
                             onClick={() => handleCopyPrecedent(m.sn, m.work_description)}
                             className="p-1 text-zinc-400 hover:text-zinc-700 transition"
-                            title="व्यहोरा प्रतिलिपि गर्नुहोस्"
+                            title={language === 'ne' ? 'व्यहोरा प्रतिलिपि गर्नुहोस्' : 'Copy description'}
                           >
                             {copiedId === m.sn ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
                           </button>
                         </div>
                       </div>
 
-                      <p className="text-zinc-700 text-xs leading-relaxed">
+                      <p className="text-zinc-700 text-xs leading-relaxed font-normal">
                         {m.work_description}
                       </p>
 
                       <div className="flex items-center justify-between text-[11px] text-zinc-500 pt-1.5 border-t border-zinc-100">
-                        <span>शाखा: <strong className="text-zinc-800 font-medium">{m.concerned_department}</strong></span>
+                        <span>{t('col_9_dept')}: <strong className="text-zinc-800 font-medium">{m.concerned_department}</strong></span>
                         <span className={`px-1.5 py-0.5 rounded text-[10px] font-medium ${
                           m.work_status === 'काम भएको' 
                             ? 'bg-emerald-50 text-emerald-700 border border-emerald-200/50' 
@@ -206,10 +208,12 @@ export const AIIntelligence: React.FC = () => {
             <div>
               <h2 className="text-sm font-semibold text-zinc-900 flex items-center gap-2">
                 <Database className="w-4 h-4 text-zinc-700" />
-                <span>तथ्याङ्कीय सोधपुछ (Factual Ledger Query)</span>
+                <span>{t('ai_query_heading')}</span>
               </h2>
               <p className="text-xs text-zinc-500 mt-0.5">
-                दर्ता पुस्तिकाको यथार्थ तथ्याङ्कमा आधारित प्रश्न सोध्नुहोस् (Zero-Hallucination)
+                {language === 'ne' 
+                  ? 'दर्ता पुस्तिकाको यथार्थ तथ्याङ्कमा आधारित प्रश्न सोध्नुहोस् (Zero-Hallucination)' 
+                  : 'Ask factual questions based on actual visitor register entries.'}
               </p>
             </div>
 
@@ -218,8 +222,8 @@ export const AIIntelligence: React.FC = () => {
                 rows={3}
                 value={askQuery}
                 onChange={(e) => setAskQuery(e.target.value)}
-                placeholder="उदा: हाल कति वटा काम नभएका केस बाँकी छन्? वा सबैभन्दा धेरै सेवाग्राही कुन शाखामा आएका छन्?..."
-                className="w-full text-xs bg-zinc-50 border border-zinc-200 rounded p-2.5 outline-none focus:border-zinc-400 focus:bg-white text-zinc-900 placeholder:text-zinc-400 resize-none"
+                placeholder={language === 'ne' ? 'उदा: हाल कति वटा काम नभएका केस बाँकी छन्? वा सबैभन्दा धेरै सेवाग्राही कुन शाखामा आएका छन्?...' : 'e.g. How many pending cases remain? Which department received the most visitors today?...'}
+                className="w-full text-xs bg-zinc-50 border border-zinc-200 rounded p-2.5 outline-none focus:border-zinc-400 focus:bg-white text-zinc-900 placeholder:text-zinc-400 resize-none font-normal"
               />
               <button
                 type="submit"
@@ -227,7 +231,7 @@ export const AIIntelligence: React.FC = () => {
                 className="w-full bg-zinc-900 hover:bg-zinc-800 disabled:bg-zinc-300 text-white text-xs font-medium py-2 rounded transition flex items-center justify-center gap-1.5"
               >
                 <Send className="w-3.5 h-3.5" />
-                <span>{isAsking ? 'विश्लेषण गर्दैछ...' : 'तथ्याङ्क सोध्नुहोस्'}</span>
+                <span>{isAsking ? (language === 'ne' ? 'विश्लेषण गर्दैछ...' : 'Analyzing...') : t('ai_query_btn')}</span>
               </button>
             </form>
 
@@ -235,20 +239,20 @@ export const AIIntelligence: React.FC = () => {
               <div className="p-3 bg-zinc-50 border border-zinc-200 rounded text-xs space-y-1.5">
                 <div className="text-zinc-900 font-semibold flex items-center gap-1.5">
                   <CheckCircle2 className="w-3.5 h-3.5 text-zinc-700" />
-                  <span>प्रमाणीकृत प्रतिउत्तर:</span>
+                  <span>{language === 'ne' ? 'प्रमाणीकृत प्रतिउत्तर:' : 'Verified Answer:'}</span>
                 </div>
-                <p className="text-zinc-700 leading-relaxed text-xs">
+                <p className="text-zinc-700 leading-relaxed text-xs font-normal">
                   {qaAnswer}
                 </p>
               </div>
             )}
 
             <div className="pt-3 border-t border-zinc-100 text-[11px] text-zinc-500 space-y-1.5">
-              <p className="font-semibold text-zinc-700">सुरक्षा तथा गोपनीयता मापदण्ड:</p>
-              <ul className="list-disc list-inside space-y-1 text-zinc-500">
-                <li>कुनै पनि नागरिकको व्यक्तिगत विवरण बाह्य सर्भरमा जाँदैन।</li>
-                <li>प्रणाली स्थानीय LAN तथा pgvector डेटाबेसमै सञ्चालन हुन्छ।</li>
-                <li>सम्पूर्ण खोज तथा विश्लेषण अडिट लगमा सुरक्षित गरिन्छ।</li>
+              <p className="font-semibold text-zinc-700">{language === 'ne' ? 'सुरक्षा तथा गोपनीयता मापदण्ड:' : 'Security & Privacy Standards:'}</p>
+              <ul className="list-disc list-inside space-y-1 text-zinc-500 font-normal">
+                <li>{language === 'ne' ? 'कुनै पनि नागरिकको व्यक्तिगत विवरण बाह्य सर्भरमा जाँदैन।' : 'No citizen data is transmitted to external servers.'}</li>
+                <li>{language === 'ne' ? 'प्रणाली स्थानीय LAN तथा pgvector डेटाबेसमै सञ्चालन हुन्छ।' : 'Runs strictly on local LAN and pgvector database.'}</li>
+                <li>{language === 'ne' ? 'सम्पूर्ण खोज तथा विश्लेषण अडिट लगमा सुरक्षित गरिन्छ।' : 'All queries are logged in the tamper-proof audit trail.'}</li>
               </ul>
             </div>
           </div>

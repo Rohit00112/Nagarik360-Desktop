@@ -11,11 +11,10 @@ import {
   BarChart3, 
   ShieldAlert, 
   Settings, 
-  LogOut,
-  ChevronLeft,
-  ChevronRight
+  LogOut
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { useLanguage } from '../../context/LanguageContext';
 
 export type NavTab = 
   | 'dashboard'
@@ -32,14 +31,15 @@ export type NavTab =
 
 export interface NavItem {
   id: NavTab;
-  label: string;
+  labelEn: string;
   labelNe: string;
   icon: any;
   count?: number;
 }
 
 export interface NavGroup {
-  label: string;
+  labelEn: string;
+  labelNe: string;
   items: NavItem[];
 }
 
@@ -56,35 +56,36 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onSelectTab, 
   pendingCount = 1,
   isCollapsed,
-  onToggleCollapse
 }) => {
   const { logout, user } = useAuth();
+  const { language, formatNum } = useLanguage();
 
   const navGroups: NavGroup[] = [
     {
-      label: 'दैनिक कार्य (Core)',
+      labelEn: 'CORE OPERATIONS',
+      labelNe: 'दैनिक कार्य',
       items: [
         {
           id: 'dashboard',
-          label: 'Dashboard',
+          labelEn: 'Dashboard',
           labelNe: 'ड्यासबोर्ड',
           icon: LayoutDashboard,
         },
         {
           id: 'visitors',
-          label: 'Visitors Register',
-          labelNe: 'दर्ता पुस्तिका (१४ स्तम्भ)',
+          labelEn: 'Visitors Register',
+          labelNe: 'नागरिक दर्ता पुस्तिका',
           icon: BookOpen,
         },
         {
           id: 'new_entry',
-          label: 'New Entry',
+          labelEn: 'New Registration',
           labelNe: 'नयाँ दर्ता',
           icon: UserPlus,
         },
         {
           id: 'pending_delays',
-          label: 'Pending & Delays',
+          labelEn: 'Pending & Delays',
           labelNe: 'बाँकी तथा फलो-अप',
           icon: ClockAlert,
           count: pendingCount > 0 ? pendingCount : undefined
@@ -92,53 +93,55 @@ export const Sidebar: React.FC<SidebarProps> = ({
       ]
     },
     {
-      label: 'अनुसन्धान र उजुरी (Cases)',
+      labelEn: 'CASES & INTELLIGENCE',
+      labelNe: 'अनुसन्धान र उजुरी',
       items: [
         {
           id: 'ai_intelligence',
-          label: 'AI Precedents',
-          labelNe: 'नजिर विश्लेषण',
+          labelEn: 'Precedents & AI',
+          labelNe: 'केस नजिर विश्लेषण',
           icon: Sparkles,
         },
         {
           id: 'requests',
-          label: 'Case Files',
+          labelEn: 'Case Files',
           labelNe: 'उजुरी निवेदनहरू',
           icon: FileText
         }
       ]
     },
     {
-      label: 'संगठन र अडिट (System)',
+      labelEn: 'SYSTEM & ROSTER',
+      labelNe: 'संगठन र अडिट',
       items: [
         {
           id: 'departments',
-          label: 'Departments',
-          labelNe: 'शाखाहरू',
+          labelEn: 'Departments',
+          labelNe: 'शाखा तथा विभाग',
           icon: Building2
         },
         {
           id: 'officers',
-          label: 'Officer Roster',
+          labelEn: 'Officer Directory',
           labelNe: 'अधिकृत रोष्टर',
           icon: Users
         },
         {
           id: 'reports',
-          label: 'Reports',
-          labelNe: 'प्रतिवेदन',
+          labelEn: 'Reports & Analytics',
+          labelNe: 'कार्यसम्पादन प्रतिवेदन',
           icon: BarChart3
         },
         {
           id: 'audit_logs',
-          label: 'Audit Trail',
-          labelNe: 'अडिट लग',
+          labelEn: 'Audit Trail',
+          labelNe: 'सुरक्षित अडिट लग',
           icon: ShieldAlert
         },
         {
           id: 'settings',
-          label: 'Settings',
-          labelNe: 'सेटिङ्स',
+          labelEn: 'Settings',
+          labelNe: 'प्रणाली सेटिङ्स',
           icon: Settings
         }
       ]
@@ -149,7 +152,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     <aside 
       className={`${
         isCollapsed ? 'w-16' : 'w-56'
-      } bg-white text-zinc-700 flex flex-col justify-between shrink-0 select-none border-r border-zinc-200 transition-all duration-200 ease-in-out relative z-20`}
+      } bg-white text-zinc-700 flex flex-col justify-between shrink-0 select-none border-r border-zinc-200 transition-all duration-200 ease-in-out relative z-20 font-sans`}
     >
       <div className="overflow-y-auto py-3 scrollbar-none">
         {navGroups.map((group, gIdx) => (
@@ -157,7 +160,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             {!isCollapsed ? (
               <div className="px-3.5 py-1">
                 <p className="text-[10px] font-semibold text-zinc-600 uppercase tracking-wider">
-                  {group.label}
+                  {language === 'ne' ? group.labelNe : group.labelEn}
                 </p>
               </div>
             ) : (
@@ -168,11 +171,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
               {group.items.map((item) => {
                 const active = currentTab === item.id;
                 const Icon = item.icon;
+                const itemLabel = language === 'ne' ? item.labelNe : item.labelEn;
                 return (
                   <button
                     key={item.id}
                     onClick={() => onSelectTab(item.id)}
-                    title={isCollapsed ? `${item.label} (${item.labelNe})` : undefined}
+                    title={isCollapsed ? itemLabel : undefined}
                     className={`w-full flex items-center ${
                       isCollapsed ? 'justify-center py-2' : 'justify-between px-2.5 py-1.5'
                     } rounded-md text-xs transition duration-150 group relative ${
@@ -183,24 +187,24 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   >
                     <div className="flex items-center gap-2.5 truncate">
                       <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-white' : 'text-zinc-500 group-hover:text-zinc-800'}`} />
-                      {!isCollapsed && <span className="truncate">{item.label}</span>}
+                      {!isCollapsed && <span className="truncate">{itemLabel}</span>}
                     </div>
 
                     {!isCollapsed && item.count !== undefined && (
                       <span className={`text-[10px] px-1.5 py-0.2 rounded font-mono font-semibold ${
                         active ? 'bg-zinc-700 text-white' : 'bg-rose-50 text-rose-700 border border-rose-200'
                       }`}>
-                        {item.count}
+                        {formatNum(item.count)}
                       </span>
                     )}
 
                     {/* Tooltip in collapsed mode */}
                     {isCollapsed && (
                       <div className="hidden group-hover:flex absolute left-full ml-2 z-50 bg-zinc-900 text-white text-xs font-medium px-2 py-1 rounded shadow-lg whitespace-nowrap items-center gap-1.5">
-                        <span>{item.label}</span>
+                        <span>{itemLabel}</span>
                         {item.count !== undefined && (
                           <span className="text-[10px] bg-zinc-700 px-1 rounded text-zinc-300">
-                            {item.count}
+                            {formatNum(item.count)}
                           </span>
                         )}
                       </div>
@@ -222,12 +226,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 Nagarik360 v2.0
               </div>
               <div className="text-[10px] text-zinc-600 truncate">
-                {user?.department_name || 'Police Head Office'}
+                {user?.department_name || (language === 'ne' ? 'प्रहरी प्रधान कार्यालय' : 'Police Head Office')}
               </div>
             </div>
             <button
               onClick={logout}
-              title="Log Out"
+              title={language === 'ne' ? 'प्रणालीबाट बाहिरिनुहोस् (Logout)' : 'Log Out'}
               className="p-1 text-zinc-600 hover:text-zinc-900 hover:bg-zinc-200 rounded transition shrink-0"
             >
               <LogOut className="w-3.5 h-3.5" />
@@ -236,7 +240,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         ) : (
           <button
             onClick={logout}
-            title="Log Out"
+            title={language === 'ne' ? 'प्रणालीबाट बाहिरिनुहोस् (Logout)' : 'Log Out'}
             className="p-1.5 text-zinc-600 hover:text-zinc-900 hover:bg-zinc-200 rounded transition mx-auto block"
           >
             <LogOut className="w-3.5 h-3.5" />

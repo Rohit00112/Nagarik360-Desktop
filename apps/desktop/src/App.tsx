@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { ApiConfigProvider } from './context/ApiConfigContext';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { LanguageProvider, useLanguage } from './context/LanguageContext';
 import { WindowHeader } from './components/layout/WindowHeader';
 import { Sidebar, NavTab } from './components/layout/Sidebar';
 import { Dashboard } from './pages/Dashboard';
@@ -100,7 +101,9 @@ export const App: React.FC = () => {
   return (
     <ApiConfigProvider>
       <AuthProvider>
-        <MainApp />
+        <LanguageProvider>
+          <MainApp />
+        </LanguageProvider>
       </AuthProvider>
     </ApiConfigProvider>
   );
