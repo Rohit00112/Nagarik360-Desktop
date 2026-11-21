@@ -11,7 +11,9 @@ import {
   BarChart3, 
   ShieldAlert, 
   Settings, 
-  LogOut 
+  LogOut,
+  ChevronLeft,
+  ChevronRight
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 
@@ -48,9 +50,17 @@ interface SidebarProps {
   currentTab: NavTab;
   onSelectTab: (tab: NavTab) => void;
   pendingCount?: number;
+  isCollapsed: boolean;
+  onToggleCollapse: () => void;
 }
 
-export const Sidebar: React.FC<SidebarProps> = ({ currentTab, onSelectTab, pendingCount = 1 }) => {
+export const Sidebar: React.FC<SidebarProps> = ({ 
+  currentTab, 
+  onSelectTab, 
+  pendingCount = 1,
+  isCollapsed,
+  onToggleCollapse
+}) => {
   const { logout, user } = useAuth();
 
   const navGroups: NavGroup[] = [
@@ -69,7 +79,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentTab, onSelectTab, pendi
           label: 'Visitors Register',
           labelNe: 'नागरिक दर्ता पुस्तिका',
           icon: BookOpen,
-          badge: '14 Cols',
+          badge: '14 COLS',
           badgeColor: 'bg-crimson-800 text-white'
         },
         {
@@ -77,7 +87,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentTab, onSelectTab, pendi
           label: 'New Register Entry',
           labelNe: 'नयाँ दर्ता',
           icon: UserPlus,
-          badge: 'New',
+          badge: 'NEW',
           badgeColor: 'bg-rose-500 text-white'
         },
         {
@@ -148,20 +158,37 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentTab, onSelectTab, pendi
   ];
 
   return (
-    <aside className="w-64 bg-slate-900 text-slate-300 flex flex-col justify-between shrink-0 select-none border-r border-slate-800">
-      <div className="overflow-y-auto py-3">
+    <aside 
+      className={`${
+        isCollapsed ? 'w-18' : 'w-64'
+      } bg-slate-900 text-slate-300 flex flex-col justify-between shrink-0 select-none border-r border-slate-800 transition-all duration-300 ease-in-out relative z-20`}
+    >
+      {/* Collapse/Expand Toggle Button on Sidebar Border */}
+      <button
+        onClick={onToggleCollapse}
+        title={isCollapsed ? 'Expand Sidebar (Ctrl+B)' : 'Collapse Sidebar (Ctrl+B)'}
+        className="absolute -right-3 top-16 bg-slate-800 hover:bg-crimson-800 text-slate-300 hover:text-white p-1 rounded-full border border-slate-700 shadow-md transition z-30"
+      >
+        {isCollapsed ? <ChevronRight className="w-3.5 h-3.5" /> : <ChevronLeft className="w-3.5 h-3.5" />}
+      </button>
+
+      <div className="overflow-y-auto py-3 scrollbar-none">
         {navGroups.map((group, gIdx) => (
           <div key={gIdx} className="mb-4">
-            <div className="px-4 py-1">
-              <p className="text-[10px] font-bold text-slate-400 tracking-wider">
-                {group.label}
-              </p>
-              <p className="text-[11px] text-slate-500">
-                {group.sublabel}
-              </p>
-            </div>
+            {!isCollapsed ? (
+              <div className="px-4 py-1">
+                <p className="text-[10px] font-bold text-slate-400 tracking-wider">
+                  {group.label}
+                </p>
+                <p className="text-[11px] text-slate-500 truncate">
+                  {group.sublabel}
+                </p>
+              </div>
+            ) : (
+              <div className="h-px bg-slate-800 my-2 mx-3" />
+            )}
 
-            <div className="mt-1 space-y-0.5 px-2">
+            <div className={`mt-1 space-y-0.5 ${isCollapsed ? 'px-2' : 'px-2'}`}>
               {group.items.map((item) => {
                 const active = currentTab === item.id;
                 const Icon = item.icon;
@@ -169,27 +196,49 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentTab, onSelectTab, pendi
                   <button
                     key={item.id}
                     onClick={() => onSelectTab(item.id)}
-                    className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium transition group ${
+                    title={isCollapsed ? `${item.label} (${item.labelNe})` : undefined}
+                    className={`w-full flex items-center ${
+                      isCollapsed ? 'justify-center p-2.5' : 'justify-between px-3 py-2'
+                    } rounded-lg text-xs font-medium transition group relative ${
                       active
                         ? 'bg-crimson-800 text-white shadow-sm'
-                        : 'text-slate-300 hover:bg-slate-800/80 hover:text-white'
+                        : 'text-slate-300 hover:bg-slate-800 hover:text-white'
                     }`}
                   >
                     <div className="flex items-center gap-2.5 truncate">
                       <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-white' : 'text-slate-400 group-hover:text-slate-200'}`} />
-                      <span className="truncate">{item.label}</span>
+                      {!isCollapsed && <span className="truncate">{item.label}</span>}
                     </div>
 
-                    <div className="flex items-center gap-1.5 shrink-0">
-                      {item.badge && (
-                        <span className={`text-[10px] px-1.5 py-0.2 rounded font-bold uppercase tracking-tight ${item.badgeColor}`}>
-                          {item.badge}
-                        </span>
-                      )}
-                      {item.dot && (
-                        <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
-                      )}
-                    </div>
+                    {!isCollapsed && (
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        {item.badge && (
+                          <span className={`text-[10px] px-1.5 py-0.5 rounded font-bold uppercase tracking-tight ${item.badgeColor}`}>
+                            {item.badge}
+                          </span>
+                        )}
+                        {item.dot && (
+                          <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
+                        )}
+                      </div>
+                    )}
+
+                    {/* Collapsed mode floating indicator dot */}
+                    {isCollapsed && item.dot && (
+                      <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
+                    )}
+
+                    {/* Floating Tooltip in Collapsed Mode */}
+                    {isCollapsed && (
+                      <div className="hidden group-hover:flex absolute left-full ml-2 z-50 bg-slate-900 text-white text-xs font-semibold px-2.5 py-1.5 rounded-md shadow-xl border border-slate-700 whitespace-nowrap items-center gap-2">
+                        <span>{item.label}</span>
+                        {item.badge && (
+                          <span className={`text-[9px] px-1.5 py-0.2 rounded font-bold ${item.badgeColor}`}>
+                            {item.badge}
+                          </span>
+                        )}
+                      </div>
+                    )}
                   </button>
                 );
               })}
@@ -199,24 +248,34 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentTab, onSelectTab, pendi
       </div>
 
       {/* Footer Info & Logout */}
-      <div className="p-3 border-t border-slate-800 bg-slate-950/50">
-        <div className="flex items-center justify-between mb-2">
-          <div>
-            <div className="text-[11px] font-semibold text-slate-300">
-              Nagarik Sahayata v2.0
+      <div className={`p-3 border-t border-slate-800 bg-slate-950/60 ${isCollapsed ? 'text-center' : ''}`}>
+        {!isCollapsed ? (
+          <div className="flex items-center justify-between">
+            <div className="truncate pr-2">
+              <div className="text-[11px] font-semibold text-slate-300 truncate">
+                Nagarik Sahayata v2.0
+              </div>
+              <div className="text-[10px] text-slate-400 truncate">
+                {user?.department_name || 'Police Head Office'}
+              </div>
             </div>
-            <div className="text-[10px] text-slate-400">
-              {user?.department_name || 'Police Head Office'}
-            </div>
+            <button
+              onClick={logout}
+              title="Log Out"
+              className="p-1.5 text-slate-400 hover:text-rose-400 hover:bg-slate-800 rounded transition shrink-0"
+            >
+              <LogOut className="w-4 h-4" />
+            </button>
           </div>
+        ) : (
           <button
             onClick={logout}
             title="Log Out"
-            className="p-1.5 text-slate-400 hover:text-rose-400 hover:bg-slate-800 rounded transition"
+            className="p-2 text-slate-400 hover:text-rose-400 hover:bg-slate-800 rounded-lg transition mx-auto block"
           >
             <LogOut className="w-4 h-4" />
           </button>
-        </div>
+        )}
       </div>
     </aside>
   );

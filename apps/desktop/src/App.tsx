@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { ApiConfigProvider } from './context/ApiConfigContext';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { WindowHeader } from './components/layout/WindowHeader';
@@ -19,6 +19,19 @@ import { Login } from './pages/Login';
 const MainApp: React.FC = () => {
   const { isAuthenticated, isLoading } = useAuth();
   const [currentTab, setCurrentTab] = useState<NavTab>('dashboard');
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState<boolean>(false);
+
+  // Keyboard shortcut Ctrl+B or Cmd+B to toggle sidebar for responsive screen real estate
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b') {
+        e.preventDefault();
+        setIsSidebarCollapsed(prev => !prev);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
 
   if (isLoading) {
     return (
@@ -63,10 +76,19 @@ const MainApp: React.FC = () => {
 
   return (
     <div className="flex flex-col h-screen overflow-hidden bg-slate-100">
-      <WindowHeader onToggleSettings={() => setCurrentTab('settings')} />
+      <WindowHeader 
+        onToggleSidebar={() => setIsSidebarCollapsed(prev => !prev)}
+        onToggleSettings={() => setCurrentTab('settings')} 
+      />
       <div className="flex flex-1 overflow-hidden">
-        <Sidebar currentTab={currentTab} onSelectTab={setCurrentTab} pendingCount={1} />
-        <main className="flex-1 overflow-y-auto bg-slate-50/60">
+        <Sidebar 
+          currentTab={currentTab} 
+          onSelectTab={setCurrentTab} 
+          pendingCount={1}
+          isCollapsed={isSidebarCollapsed}
+          onToggleCollapse={() => setIsSidebarCollapsed(prev => !prev)}
+        />
+        <main className="flex-1 overflow-y-auto bg-slate-50/80 transition-all duration-300">
           {renderContent()}
         </main>
       </div>
