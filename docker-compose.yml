@@ -1,0 +1,44 @@
+version: '3.8'
+
+services:
+  # Central PostgreSQL 17 + pgvector Container
+  db:
+    image: pgvector/pgvector:pg17
+    container_name: nagarik360-police-postgres
+    restart: always
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-police_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-secure_police_pass_2026}
+      POSTGRES_DB: ${POSTGRES_DB:-nagarik360_police}
+    ports:
+      - "${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - postgres_police_data:/var/lib/postgresql/data
+      - ./infrastructure/database/init-db.sql:/docker-entrypoint-initdb.d/init-db.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U police_admin -d nagarik360_police"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # Central FastAPI Application Server
+  api:
+    build:
+      context: ./services/api
+      dockerfile: Dockerfile
+    container_name: nagarik360-police-api
+    restart: always
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://police_admin:secure_police_pass_2026@db:5432/nagarik360_police
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-police_station_jwt_secret_key_production_2026}
+      JWT_ALGORITHM: HS256
+      ACCESS_TOKEN_EXPIRE_MINUTES: 720
+      ENVIRONMENT: production
+    ports:
+      - "8000:8000"
+
+volumes:
+  postgres_police_data:
