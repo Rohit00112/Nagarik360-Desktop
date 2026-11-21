@@ -261,9 +261,21 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
           </div>
         </div>
 
-        {/* Live Ledger Table */}
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs border-collapse">
+        {/* Live Ledger Table with Subtle Security Watermark */}
+        <div className="overflow-x-auto relative min-h-[380px]">
+          {/* Subtle Nepal Police Security Watermark over table ("not that dark, only lightly") */}
+          <div 
+            className="absolute inset-0 pointer-events-none select-none flex items-center justify-center z-0 overflow-hidden"
+            aria-hidden="true"
+          >
+            <img 
+              src="/logo.png" 
+              alt="Nepal Police Table Watermark" 
+              className="w-80 h-80 max-w-[50vw] max-h-[50vh] object-contain opacity-[0.055] pointer-events-none"
+            />
+          </div>
+
+          <table className="w-full text-left text-xs border-collapse relative z-10 bg-transparent">
             <thead className="bg-police-100/90 text-police-950 font-bold border-b border-police-200">
               <tr>
                 <th className="py-2.5 px-3 w-12 text-center whitespace-nowrap">{t('col_1_sn')}</th>

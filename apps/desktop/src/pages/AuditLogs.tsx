@@ -253,11 +253,23 @@ export const AuditLogs: React.FC = () => {
         </div>
       </div>
 
-      {/* Table */}
-      <div className="bg-white rounded-lg border border-zinc-200 overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs border-collapse">
-            <thead className="bg-zinc-50 text-zinc-600 font-semibold border-b border-zinc-200">
+      {/* Table with Security Watermark */}
+      <div className="bg-white rounded-lg border border-police-200/90 shadow-xs overflow-hidden relative">
+        <div className="overflow-x-auto relative min-h-[360px]">
+          {/* Subtle Nepal Police Security Watermark over table ("not that dark, only lightly") */}
+          <div 
+            className="absolute inset-0 pointer-events-none select-none flex items-center justify-center z-0 overflow-hidden"
+            aria-hidden="true"
+          >
+            <img 
+              src="/logo.png" 
+              alt="Nepal Police Table Watermark" 
+              className="w-80 h-80 max-w-[50vw] max-h-[50vh] object-contain opacity-[0.055] pointer-events-none"
+            />
+          </div>
+
+          <table className="w-full text-left text-xs border-collapse relative z-10 bg-transparent">
+            <thead className="bg-police-100/90 text-police-950 font-bold border-b border-police-200">
               <tr>
                 <th className="py-2.5 px-3 w-36 whitespace-nowrap">{language === 'ne' ? 'दर्ता समय' : 'Date & Time'}</th>
                 <th className="py-2.5 px-3 w-32 whitespace-nowrap">{language === 'ne' ? 'कर्मचारी (User)' : 'Staff Member'}</th>

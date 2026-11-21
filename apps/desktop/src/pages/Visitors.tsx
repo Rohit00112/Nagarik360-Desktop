@@ -351,10 +351,22 @@ export const Visitors: React.FC = () => {
         </div>
       </div>
 
-      {/* 14-Column Precision Physical Ledger Table */}
-      <div className="bg-white rounded-lg border border-zinc-200 overflow-hidden">
-        <div className="overflow-x-auto max-h-[70vh] relative">
-          <table className="w-full text-left text-xs border-collapse">
+      {/* 14-Column Precision Physical Ledger Table with Security Watermark */}
+      <div className="bg-white rounded-lg border border-police-200/90 shadow-xs overflow-hidden relative">
+        <div className="overflow-x-auto max-h-[70vh] relative min-h-[420px]">
+          {/* Subtle Nepal Police Security Watermark over table ("not that dark, only lightly") */}
+          <div 
+            className="absolute inset-0 pointer-events-none select-none flex items-center justify-center z-0 overflow-hidden"
+            aria-hidden="true"
+          >
+            <img 
+              src="/logo.png" 
+              alt="Nepal Police Table Watermark" 
+              className="w-96 h-96 max-w-[50vw] max-h-[50vh] object-contain opacity-[0.055] pointer-events-none"
+            />
+          </div>
+
+          <table className="w-full text-left text-xs border-collapse relative z-10 bg-transparent">
             {/* Sticky Header */}
             <thead className="bg-police-50/90 text-police-950 font-bold border-b border-police-200 sticky top-0 z-20 shadow-xs">
               <tr className="divide-x divide-police-100">
