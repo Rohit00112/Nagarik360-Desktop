@@ -22,20 +22,20 @@ export const Settings: React.FC = () => {
   };
 
   const roles: { role: UserRole; label: string; desc: string }[] = [
-    { role: 'super_admin', label: 'Super Admin (प्रमुख प्रशासकीय अधिकृत)', desc: 'सम्पूर्ण प्रणाली नियन्त्रण, शाखा व्यवस्थापन, पूर्ण अधिकार' },
-    { role: 'reception_staff', label: 'Reception Staff (नागरिक सहायता कक्ष)', desc: 'सेवाग्राही दर्ता, प्रस्थान समय, रसिद प्रिन्ट' },
-    { role: 'department_head', label: 'Department Head (शाखा प्रमुख)', desc: 'शाखागत उजुरी बाँडफाँड, कार्यसम्पादन अनुगमन' },
-    { role: 'department_officer', label: 'Department Officer (अनुसन्धान अधिकृत)', desc: 'केस प्रगति अद्यावधिक, कारण तथा फलो-अप' }
+    { role: 'super_admin', label: 'प्रमुख प्रशासकीय अधिकृत (Administrator)', desc: 'सम्पूर्ण प्रणाली नियन्त्रण, शाखा व्यवस्थापन, पूर्ण अधिकार' },
+    { role: 'reception_staff', label: 'नागरिक सहायता कक्ष (Reception Staff)', desc: 'सेवाग्राही दर्ता, प्रस्थान समय, रसिद प्रिन्ट' },
+    { role: 'department_head', label: 'शाखा प्रमुख (Department Head)', desc: 'शाखागत उजुरी बाँडफाँड, कार्यसम्पादन अनुगमन' },
+    { role: 'department_officer', label: 'अनुसन्धान अधिकृत (Investigating Officer)', desc: 'केस प्रगति अद्यावधिक, कारण तथा फलो-अप' }
   ];
 
   return (
     <div className="p-6 max-w-4xl mx-auto space-y-6">
       <div className="pb-4 border-b border-zinc-200">
         <h1 className="text-lg font-semibold text-zinc-900 tracking-tight">
-          डेस्कटप प्रणाली सेटिङ्स (Desktop Client Settings)
+          प्रणाली सेटिङ्स (System Configuration)
         </h1>
         <p className="text-xs text-zinc-500 mt-0.5">
-          केन्द्रीय सर्भर IP ठेगाना, वर्कस्टेशन परिचय र भूमिका व्यवस्थापन
+          मुख्य सर्भर ठेगाना, वर्कस्टेशन परिचय र भूमिका व्यवस्थापन
         </p>
       </div>
 
@@ -43,7 +43,7 @@ export const Settings: React.FC = () => {
       <div className="bg-white p-5 rounded-lg border border-zinc-200 space-y-4">
         <div className="flex items-center justify-between pb-2 border-b border-zinc-100">
           <h2 className="text-xs font-semibold text-zinc-900">
-            केन्द्रीय ब्याकेन्ड सर्भर ठेगाना (Central Backend Server Address)
+            केन्द्रीय प्रणाली सर्भर ठेगाना (Central Server Address)
           </h2>
           <div className="flex items-center gap-1.5 text-xs">
             {isOnline ? (
@@ -61,14 +61,14 @@ export const Settings: React.FC = () => {
         <form onSubmit={handleSave} className="space-y-3">
           <div>
             <label className="block text-xs font-medium text-zinc-700 mb-1">
-              सर्भर URL वा LAN IP ठेगाना
+              सर्भर नेटवर्क ठेगाना (Server Address)
             </label>
             <div className="flex gap-2">
               <input
                 type="text"
                 value={inputUrl}
                 onChange={(e) => setInputUrl(e.target.value)}
-                placeholder="http://localhost:8000 वा http://192.168.1.100:8000"
+                placeholder="http://192.168.1.100:8000"
                 className="flex-1 text-xs bg-zinc-50 border border-zinc-200 rounded px-3 py-2 outline-none focus:border-zinc-400 font-mono text-zinc-900"
               />
               <button
@@ -79,14 +79,13 @@ export const Settings: React.FC = () => {
               </button>
             </div>
             <p className="text-[11px] text-zinc-400 mt-1">
-              प्रहरी कार्यालयको स्थानीय LAN वा केन्द्रीय सर्भरमा चल्ने FastAPI ब्याकेन्डको ठेगाना।
+              प्रहरी कार्यालयको मुख्य डाटाबेस सर्भरसँग जोड्ने आधिकारिक ठेगाना।
             </p>
           </div>
 
           {saveStatus && (
-            <div className={`p-2.5 rounded text-xs font-medium ${
-              isOnline ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-amber-50 text-amber-800 border border-amber-200'
-            }`}>
+            <div className={`p-2.5 rounded text-xs font-medium ${isOnline ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-amber-50 text-amber-800 border border-amber-200'
+              }`}>
               {saveStatus}
             </div>
           )}

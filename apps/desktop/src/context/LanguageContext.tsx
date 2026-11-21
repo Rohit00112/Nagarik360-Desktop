@@ -124,7 +124,7 @@ export const translations: Translations = {
 
   // AI & Analytics
   ai_title: { ne: 'केस सेमान्टिक नजिर तथा तथ्याङ्क विश्लेषक', en: 'Case Precedents & Ledger Query' },
-  ai_subtitle: { ne: 'दर्ता किताबमा आधारित ३८४-आयामिक सेमान्टिक खोजी र आधिकारिक तथ्याङ्क विश्लेषण', en: 'Semantic precedent matching and factual police logbook analytics' },
+  ai_subtitle: { ne: 'दर्ता किताबमा आधारित पूर्व नजिर खोजी र आधिकारिक तथ्याङ्क विश्लेषण', en: 'Precedent matching and official police logbook analytics' },
   ai_semantic_heading: { ne: 'सेमान्टिक नजिर खोजी (Semantic Precedent Matching)', en: 'Semantic Precedent Search' },
   ai_query_heading: { ne: 'तथ्याङ्कीय सोधपुछ (Factual Ledger Query)', en: 'Factual Police Logbook Q&A' },
   ai_search_btn: { ne: 'नजिर खोज्नुहोस्', en: 'Search Precedents' },

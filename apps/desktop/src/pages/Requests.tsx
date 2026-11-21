@@ -2,16 +2,16 @@ import React, { useState, useEffect } from 'react';
 import { 
   FileText, 
   Search, 
-  Filter, 
   CheckCircle, 
   RefreshCw,
   X
 } from 'lucide-react';
 import { CaseRequest } from '../lib/types';
 import { fetchRequests } from '../lib/api';
-import { toNepaliDigits } from '../lib/nepaliDate';
+import { useLanguage } from '../context/LanguageContext';
 
 export const Requests: React.FC = () => {
+  const { language, t, formatNum } = useLanguage();
   const [requests, setRequests] = useState<CaseRequest[]>([]);
   const [loading, setLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState('all');
@@ -33,14 +33,14 @@ export const Requests: React.FC = () => {
     switch (status) {
       case 'resolved':
       case 'closed':
-        return <span className="bg-emerald-50 text-emerald-700 border border-emerald-200/50 text-[10px] font-medium px-2 py-0.5 rounded">सम्पन्न (Resolved)</span>;
+        return <span className="bg-emerald-50 text-emerald-700 border border-emerald-200/50 text-[10px] font-medium px-2 py-0.5 rounded">{language === 'ne' ? 'सम्पन्न' : 'Resolved'}</span>;
       case 'waiting_for_info':
       case 'on_hold':
-        return <span className="bg-amber-50 text-amber-700 border border-amber-200/50 text-[10px] font-medium px-2 py-0.5 rounded">कागजात अपुग (Waiting Info)</span>;
+        return <span className="bg-amber-50 text-amber-700 border border-amber-200/50 text-[10px] font-medium px-2 py-0.5 rounded">{language === 'ne' ? 'कागजात अपुग' : 'Waiting Info'}</span>;
       case 'in_progress':
-        return <span className="bg-zinc-100 text-zinc-800 border border-zinc-200 text-[10px] font-medium px-2 py-0.5 rounded">प्रक्रियामा (In Progress)</span>;
+        return <span className="bg-zinc-100 text-zinc-800 border border-zinc-200 text-[10px] font-medium px-2 py-0.5 rounded">{language === 'ne' ? 'प्रक्रियामा' : 'In Progress'}</span>;
       default:
-        return <span className="bg-zinc-100 text-zinc-700 border border-zinc-200 text-[10px] font-medium px-2 py-0.5 rounded">दर्ता (Registered)</span>;
+        return <span className="bg-zinc-100 text-zinc-700 border border-zinc-200 text-[10px] font-medium px-2 py-0.5 rounded">{language === 'ne' ? 'नयाँ दर्ता' : 'Registered'}</span>;
     }
   };
 
@@ -54,15 +54,18 @@ export const Requests: React.FC = () => {
   });
 
   return (
-    <div className="p-6 max-w-7xl mx-auto space-y-6">
+    <div className="p-6 max-w-7xl mx-auto space-y-6 font-sans">
       {/* Title */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-zinc-200">
         <div>
-          <h1 className="text-lg font-semibold text-zinc-900 tracking-tight">
-            उजुरी तथा निवेदन केस फाइलहरू (Case Complaints & Applications)
+          <h1 className="text-lg font-semibold text-zinc-900 tracking-tight flex items-center gap-2">
+            <FileText className="w-4 h-4 text-zinc-700" />
+            <span>{language === 'ne' ? 'उजुरी तथा निवेदनहरू (Case Complaints)' : 'Citizen Complaints & Petitions'}</span>
           </h1>
           <p className="text-xs text-zinc-500 mt-0.5">
-            नागरिक सहायता कक्षबाट दर्ता भई सम्बन्धित शाखामा सम्प्रेषण गरिएका औपचारिक निवेदन तथा उजुरीहरूको अनुगमन
+            {language === 'ne' 
+              ? 'नागरिक सहायता कक्षबाट दर्ता भई सम्बन्धित शाखामा सम्प्रेषण गरिएका औपचारिक निवेदन तथा उजुरीहरूको अनुगमन' 
+              : 'Track petitions and formal complaints routed to respective police departments'}
           </p>
         </div>
 
@@ -71,30 +74,30 @@ export const Requests: React.FC = () => {
           className="p-1.5 text-zinc-600 hover:text-zinc-900 bg-white border border-zinc-200 rounded text-xs font-medium transition flex items-center gap-1.5 self-start sm:self-auto"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
-          <span>ताजा गर्नुहोस्</span>
+          <span>{t('action_refresh')}</span>
         </button>
       </div>
 
       {/* Filter Tabs & Search */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex items-center gap-1.5 text-xs overflow-x-auto pb-1 sm:pb-0">
+        <div className="flex items-center gap-1.5 text-xs overflow-x-auto pb-1 sm:pb-0 font-medium">
           {[
-            { id: 'all', label: 'सबै केसहरू' },
-            { id: 'registered', label: 'नयाँ दर्ता' },
-            { id: 'in_progress', label: 'प्रक्रियामा' },
-            { id: 'waiting_for_info', label: 'कागजात अपुग' },
-            { id: 'resolved', label: 'सम्पन्न' }
+            { id: 'all', labelNe: 'सबै केसहरू', labelEn: 'All Petitions' },
+            { id: 'registered', labelNe: 'नयाँ दर्ता', labelEn: 'Registered' },
+            { id: 'in_progress', labelNe: 'प्रक्रियामा', labelEn: 'In Progress' },
+            { id: 'waiting_for_info', labelNe: 'कागजात अपुग', labelEn: 'Awaiting Info' },
+            { id: 'resolved', labelNe: 'सम्पन्न', labelEn: 'Resolved' }
           ].map((s) => (
             <button
               key={s.id}
               onClick={() => setStatusFilter(s.id)}
-              className={`px-3 py-1.5 rounded text-xs font-medium transition whitespace-nowrap ${
+              className={`px-3 py-1.5 rounded transition whitespace-nowrap ${
                 statusFilter === s.id 
-                  ? 'bg-zinc-900 text-white' 
+                  ? 'bg-zinc-900 text-white font-medium' 
                   : 'bg-white border border-zinc-200 text-zinc-600 hover:bg-zinc-50'
               }`}
             >
-              {s.label}
+              {language === 'ne' ? s.labelNe : s.labelEn}
             </button>
           ))}
         </div>
@@ -105,7 +108,7 @@ export const Requests: React.FC = () => {
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="केस नं, विषय वा शाखा खोज्नुहोस्..."
+            placeholder={language === 'ne' ? 'केस नं, विषय वा शाखा खोज्नुहोस्...' : 'Search case, subject, department...'}
             className="w-full text-xs pl-8 pr-3 py-1.5 bg-white border border-zinc-200 rounded outline-none focus:border-zinc-400 text-zinc-900"
           />
         </div>
@@ -116,13 +119,17 @@ export const Requests: React.FC = () => {
         {loading ? (
           <div className="col-span-full py-12 text-center text-zinc-400 text-xs">
             <RefreshCw className="w-4 h-4 animate-spin mx-auto mb-2 text-zinc-500" />
-            केसहरू लोड हुँदैछन्...
+            {language === 'ne' ? 'केसहरू लोड हुँदैछन्...' : 'Loading petitions...'}
           </div>
         ) : filtered.length === 0 ? (
           <div className="col-span-full py-12 text-center bg-white rounded-lg border border-zinc-200">
             <CheckCircle className="w-6 h-6 text-zinc-400 mx-auto mb-2" />
-            <h3 className="text-sm font-semibold text-zinc-700">कुनै केस भेटिएन</h3>
-            <p className="text-xs text-zinc-400 mt-0.5">छानिएको फिल्टरमा कुनै उजुरी वा निवेदन दर्ता छैन।</p>
+            <h3 className="text-sm font-semibold text-zinc-700">
+              {language === 'ne' ? 'कुनै केस भेटिएन' : 'No petitions found'}
+            </h3>
+            <p className="text-xs text-zinc-400 mt-0.5">
+              {language === 'ne' ? 'छानिएको वर्गमा कुनै उजुरी वा निवेदन दर्ता छैन।' : 'No records exist under selected criteria.'}
+            </p>
           </div>
         ) : (
           filtered.map((r) => (
@@ -142,14 +149,14 @@ export const Requests: React.FC = () => {
                 <h3 className="text-xs font-semibold text-zinc-900">
                   {r.title}
                 </h3>
-                <p className="text-xs text-zinc-500 mt-1 line-clamp-2">
+                <p className="text-xs text-zinc-500 mt-1 line-clamp-2 font-normal">
                   {r.description}
                 </p>
               </div>
 
               <div className="pt-2 border-t border-zinc-100 flex items-center justify-between text-[11px] text-zinc-500">
-                <span>शाखा: <strong className="text-zinc-800 font-medium">{r.department_name}</strong></span>
-                <span>अधिकृत: <strong className="text-zinc-800 font-medium">{r.assigned_officer_name || 'तोकिएको छैन'}</strong></span>
+                <span>{language === 'ne' ? 'शाखा:' : 'Dept:'} <strong className="text-zinc-800 font-medium">{r.department_name}</strong></span>
+                <span>{language === 'ne' ? 'अधिकृत:' : 'Officer:'} <strong className="text-zinc-800 font-medium">{r.assigned_officer_name || (language === 'ne' ? 'तोकिएको छैन' : 'Unassigned')}</strong></span>
               </div>
             </div>
           ))
@@ -175,25 +182,25 @@ export const Requests: React.FC = () => {
 
             <div className="p-5 space-y-4 text-xs">
               <div>
-                <span className="text-zinc-500 block mb-0.5">स्थिति</span>
+                <span className="text-zinc-500 block mb-0.5">{language === 'ne' ? 'कार्य स्थिति' : 'Status'}</span>
                 <div>{getStatusBadge(selectedCase.status)}</div>
               </div>
 
               <div>
-                <span className="text-zinc-500 block mb-0.5">विस्तृत व्यहोरा</span>
-                <p className="text-zinc-800 bg-zinc-50 p-2.5 rounded border border-zinc-200 leading-relaxed">
+                <span className="text-zinc-500 block mb-0.5">{language === 'ne' ? 'विस्तृत व्यहोरा' : 'Description'}</span>
+                <p className="text-zinc-800 bg-zinc-50 p-2.5 rounded border border-zinc-200 leading-relaxed font-normal">
                   {selectedCase.description}
                 </p>
               </div>
 
               <div className="grid grid-cols-2 gap-3 pt-2 border-t border-zinc-100">
                 <div>
-                  <span className="text-zinc-500 block">सम्बन्धित शाखा</span>
+                  <span className="text-zinc-500 block">{language === 'ne' ? 'सम्बन्धित शाखा' : 'Department'}</span>
                   <span className="font-medium text-zinc-900">{selectedCase.department_name}</span>
                 </div>
                 <div>
-                  <span className="text-zinc-500 block">जिम्मेवार अधिकृत</span>
-                  <span className="font-medium text-zinc-900">{selectedCase.assigned_officer_name || 'तोकिएको छैन'}</span>
+                  <span className="text-zinc-500 block">{language === 'ne' ? 'जिम्मेवार अधिकृत' : 'Assigned Officer'}</span>
+                  <span className="font-medium text-zinc-900">{selectedCase.assigned_officer_name || (language === 'ne' ? 'तोकिएको छैन' : 'Unassigned')}</span>
                 </div>
               </div>
 
@@ -203,7 +210,7 @@ export const Requests: React.FC = () => {
                   onClick={() => setSelectedCase(null)}
                   className="px-4 py-1.5 rounded bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium"
                 >
-                  बन्द गर्नुहोस्
+                  {t('action_close')}
                 </button>
               </div>
             </div>

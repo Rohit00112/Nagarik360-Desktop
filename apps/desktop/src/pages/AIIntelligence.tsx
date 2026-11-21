@@ -212,8 +212,8 @@ export const AIIntelligence: React.FC = () => {
               </h2>
               <p className="text-xs text-zinc-500 mt-0.5">
                 {language === 'ne' 
-                  ? 'दर्ता पुस्तिकाको यथार्थ तथ्याङ्कमा आधारित प्रश्न सोध्नुहोस् (Zero-Hallucination)' 
-                  : 'Ask factual questions based on actual visitor register entries.'}
+                  ? 'दर्ता पुस्तिकाको आधिकारिक तथ्याङ्कमा आधारित विश्लेषणात्मक प्रश्न सोध्नुहोस्' 
+                  : 'Ask analytical questions based on official visitor register records.'}
               </p>
             </div>
 
@@ -251,7 +251,7 @@ export const AIIntelligence: React.FC = () => {
               <p className="font-semibold text-zinc-700">{language === 'ne' ? 'सुरक्षा तथा गोपनीयता मापदण्ड:' : 'Security & Privacy Standards:'}</p>
               <ul className="list-disc list-inside space-y-1 text-zinc-500 font-normal">
                 <li>{language === 'ne' ? 'कुनै पनि नागरिकको व्यक्तिगत विवरण बाह्य सर्भरमा जाँदैन।' : 'No citizen data is transmitted to external servers.'}</li>
-                <li>{language === 'ne' ? 'प्रणाली स्थानीय LAN तथा pgvector डेटाबेसमै सञ्चालन हुन्छ।' : 'Runs strictly on local LAN and pgvector database.'}</li>
+                <li>{language === 'ne' ? 'प्रणाली पूर्ण रूपमा प्रहरी कार्यालयको स्थानीय सुरक्षित प्रणालीमै सञ्चालन हुन्छ।' : 'Runs strictly within the local departmental secure environment.'}</li>
                 <li>{language === 'ne' ? 'सम्पूर्ण खोज तथा विश्लेषण अडिट लगमा सुरक्षित गरिन्छ।' : 'All queries are logged in the tamper-proof audit trail.'}</li>
               </ul>
             </div>
