@@ -89,23 +89,8 @@ const MainApp: React.FC = () => {
           isCollapsed={isSidebarCollapsed}
           onToggleCollapse={() => setIsSidebarCollapsed(prev => !prev)}
         />
-        <main className="flex-1 overflow-y-auto bg-police-50/60 transition-all duration-300 relative">
-          {/* Authentic Nepal Police Emblem Watermark - visible subtly ("little little") without disturbing text */}
-          <div 
-            className="fixed inset-0 pointer-events-none select-none flex items-center justify-center z-0 overflow-hidden"
-            style={{ left: isSidebarCollapsed ? '4rem' : '14rem', top: '4.5rem' }}
-            aria-hidden="true"
-          >
-            <img 
-              src="/logo.png" 
-              alt="Nepal Police Watermark" 
-              className="w-[460px] h-[460px] max-w-[65vw] max-h-[65vh] object-contain opacity-[0.09] pointer-events-none"
-            />
-          </div>
-
-          <div className="relative z-10 min-h-full">
-            {renderContent()}
-          </div>
+        <main className="flex-1 overflow-y-auto bg-police-50/60 transition-all duration-300 relative min-h-full">
+          {renderContent()}
         </main>
       </div>
     </div>
