@@ -4,10 +4,12 @@ import {
   Search, 
   CheckCircle, 
   RefreshCw,
-  X
+  X,
+  Edit2,
+  Save
 } from 'lucide-react';
 import { CaseRequest } from '../lib/types';
-import { fetchRequests } from '../lib/api';
+import { fetchRequests, updateCaseRequest } from '../lib/api';
 import { useLanguage } from '../context/LanguageContext';
 
 export const Requests: React.FC = () => {
@@ -17,6 +19,13 @@ export const Requests: React.FC = () => {
   const [statusFilter, setStatusFilter] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCase, setSelectedCase] = useState<CaseRequest | null>(null);
+
+  // Edit state in modal
+  const [isEditing, setIsEditing] = useState(false);
+  const [editStatus, setEditStatus] = useState('');
+  const [editJustification, setEditJustification] = useState('');
+  const [editResolution, setEditResolution] = useState('');
+  const [updating, setUpdating] = useState(false);
 
   const loadRequests = async () => {
     setLoading(true);
@@ -28,6 +37,33 @@ export const Requests: React.FC = () => {
   useEffect(() => {
     loadRequests();
   }, [statusFilter]);
+
+  const handleOpenCase = (c: CaseRequest) => {
+    setSelectedCase(c);
+    setEditStatus(c.status);
+    setEditJustification('');
+    setEditResolution(c.description || '');
+    setIsEditing(false);
+  };
+
+  const handleSaveUpdate = async () => {
+    if (!selectedCase) return;
+    setUpdating(true);
+    try {
+      await updateCaseRequest(selectedCase.case_id || selectedCase.id, {
+        status: editStatus,
+        justification: editJustification || `केस स्थिति ${editStatus} मा अद्यावधिक`,
+        resolution_details: editResolution
+      });
+      setIsEditing(false);
+      setSelectedCase(null);
+      await loadRequests();
+    } catch (err) {
+      console.error('Case update error:', err);
+    } finally {
+      setUpdating(false);
+    }
+  };
 
   const getStatusBadge = (status: string) => {
     switch (status) {
@@ -135,7 +171,7 @@ export const Requests: React.FC = () => {
           filtered.map((r) => (
             <div 
               key={r.id}
-              onClick={() => setSelectedCase(r)}
+              onClick={() => handleOpenCase(r)}
               className="bg-white p-4 rounded-lg border border-zinc-200 hover:border-zinc-300 transition cursor-pointer space-y-3"
             >
               <div className="flex items-center justify-between">
@@ -182,8 +218,74 @@ export const Requests: React.FC = () => {
 
             <div className="p-5 space-y-4 text-xs">
               <div>
-                <span className="text-zinc-500 block mb-0.5">{language === 'ne' ? 'कार्य स्थिति' : 'Status'}</span>
-                <div>{getStatusBadge(selectedCase.status)}</div>
+                <div className="flex items-center justify-between mb-1">
+                  <span className="text-zinc-500 font-medium">{language === 'ne' ? 'कार्य स्थिति' : 'Status'}</span>
+                  {!isEditing && (
+                    <button
+                      type="button"
+                      onClick={() => setIsEditing(true)}
+                      className="text-zinc-600 hover:text-zinc-900 flex items-center gap-1 text-[11px]"
+                    >
+                      <Edit2 className="w-3 h-3" />
+                      <span>{language === 'ne' ? 'स्थिति परिवर्तन गर्नुहोस्' : 'Update Status'}</span>
+                    </button>
+                  )}
+                </div>
+
+                {!isEditing ? (
+                  <div>{getStatusBadge(selectedCase.status)}</div>
+                ) : (
+                  <div className="space-y-2 bg-zinc-50 p-3 rounded border border-zinc-200">
+                    <div>
+                      <label className="text-[11px] font-medium text-zinc-700 block mb-1">
+                        {language === 'ne' ? 'नयाँ स्थिति चयन गर्नुहोस्:' : 'Select New Status:'}
+                      </label>
+                      <select
+                        value={editStatus}
+                        onChange={(e) => setEditStatus(e.target.value)}
+                        className="w-full bg-white border border-zinc-200 rounded px-2.5 py-1.5 text-xs text-zinc-900"
+                      >
+                        <option value="registered">{language === 'ne' ? 'नयाँ दर्ता (Registered)' : 'Registered'}</option>
+                        <option value="in_progress">{language === 'ne' ? 'प्रक्रियामा (In Progress)' : 'In Progress'}</option>
+                        <option value="waiting_for_info">{language === 'ne' ? 'कागजात अपुग (Waiting Info)' : 'Waiting Info'}</option>
+                        <option value="resolved">{language === 'ne' ? 'सम्पन्न / फछ्र्यौट (Resolved)' : 'Resolved'}</option>
+                        <option value="closed">{language === 'ne' ? 'बन्द गरिएको (Closed)' : 'Closed'}</option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="text-[11px] font-medium text-zinc-700 block mb-1">
+                        {language === 'ne' ? 'अद्यावधिक कारण / कैफियत:' : 'Reason / Justification:'}
+                      </label>
+                      <input
+                        type="text"
+                        value={editJustification}
+                        onChange={(e) => setEditJustification(e.target.value)}
+                        placeholder={language === 'ne' ? 'स्थिति परिवर्तनको कारण लेख्नुहोस्...' : 'State reason for status update...'}
+                        className="w-full bg-white border border-zinc-200 rounded px-2.5 py-1.5 text-xs text-zinc-900"
+                      />
+                    </div>
+
+                    <div className="flex justify-end gap-2 pt-1">
+                      <button
+                        type="button"
+                        onClick={() => setIsEditing(false)}
+                        className="px-2.5 py-1 rounded bg-white border border-zinc-200 text-zinc-600 text-xs"
+                      >
+                        {t('action_cancel')}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={updating}
+                        onClick={handleSaveUpdate}
+                        className="px-3 py-1 rounded bg-zinc-900 text-white text-xs font-medium flex items-center gap-1.5"
+                      >
+                        <Save className="w-3 h-3" />
+                        <span>{updating ? 'सुरक्षित हुँदैछ...' : 'अद्यावधिक सुरक्षित गर्नुहोस्'}</span>
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
 
               <div>
@@ -191,6 +293,17 @@ export const Requests: React.FC = () => {
                 <p className="text-zinc-800 bg-zinc-50 p-2.5 rounded border border-zinc-200 leading-relaxed font-normal">
                   {selectedCase.description}
                 </p>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3 pt-2 border-t border-zinc-100">
+                <div>
+                  <span className="text-zinc-500 block">{language === 'ne' ? 'सेवाग्राहीको नाम' : 'Citizen Name'}</span>
+                  <span className="font-medium text-zinc-900">{selectedCase.citizen_name || '-'}</span>
+                </div>
+                <div>
+                  <span className="text-zinc-500 block">{language === 'ne' ? 'सम्पर्क नम्बर' : 'Contact No.'}</span>
+                  <span className="font-medium text-zinc-900 font-mono">{selectedCase.citizen_phone || '-'}</span>
+                </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3 pt-2 border-t border-zinc-100">

@@ -149,6 +149,42 @@ def create_register_entry(
         "message": f"क्र.सं. {next_sn} मा सेवाग्राही {entry.visitor_name} को दर्ता सम्पन्न भयो।"
     }
 
+@router.get("/{id}")
+def get_register_entry(
+    id: str,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    entry = None
+    if id.isdigit():
+        entry = db.query(VisitorRegister).filter(VisitorRegister.sn == int(id)).first()
+    else:
+        entry = db.query(VisitorRegister).filter(VisitorRegister.id == id).first()
+
+    if not entry:
+        raise HTTPException(status_code=404, detail="दर्ता फेला परेन।")
+
+    return {
+        "id": str(entry.id),
+        "sn": entry.sn,
+        "arrival_date_bs": entry.arrival_date_bs,
+        "arrival_time": entry.arrival_time,
+        "departure_time": entry.departure_time,
+        "visitor_name": entry.visitor_name,
+        "address": entry.address,
+        "mobile_number": entry.mobile_number,
+        "vehicle_used": entry.vehicle_used or "-",
+        "work_description": entry.work_description,
+        "concerned_department": entry.concerned_department,
+        "concerned_officer": entry.concerned_officer or "-",
+        "work_status": entry.work_status,
+        "delay_reason": entry.delay_reason or "-",
+        "follow_up_date_bs": entry.follow_up_date_bs or "-",
+        "follow_up_progress": entry.follow_up_progress or "-",
+        "remarks": entry.remarks or "-",
+        "created_at": entry.created_at.isoformat() if entry.created_at else None
+    }
+
 @router.patch("/{id}")
 def update_register_entry(
     id: str,

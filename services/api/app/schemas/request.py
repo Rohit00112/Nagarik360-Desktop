@@ -22,3 +22,14 @@ class RequestMilestoneUpdate(BaseModel):
     milestone: str
     description: str
     next_action: Optional[str] = None
+
+class RequestUpdateSchema(BaseModel):
+    title: Optional[str] = None
+    description: Optional[str] = None
+    status: Optional[str] = None
+    priority: Optional[str] = None
+    department_id: Optional[str] = None
+    assigned_officer_id: Optional[str] = None
+    resolution_details: Optional[str] = None
+    expected_completion_date: Optional[date] = None
+    justification: Optional[str] = None

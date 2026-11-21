@@ -1,10 +1,9 @@
 import React from 'react';
 import { useAuth } from '../../context/AuthContext';
-import { useApiConfig } from '../../context/ApiConfigContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { adToBs, toNepaliDigits } from '../../lib/nepaliDate';
 import { UserRole } from '../../lib/types';
-import { Calendar, RefreshCw, PanelLeft, User, Globe } from 'lucide-react';
+import { Calendar, PanelLeft, User, Globe } from 'lucide-react';
 
 interface WindowHeaderProps {
   onToggleSidebar?: () => void;
@@ -13,7 +12,6 @@ interface WindowHeaderProps {
 
 export const WindowHeader: React.FC<WindowHeaderProps> = ({ onToggleSidebar }) => {
   const { user, switchRole } = useAuth();
-  const { isOnline, isChecking, recheckConnection } = useApiConfig();
   const { language, setLanguage, toggleLanguage, t, formatNum } = useLanguage();
   const bsDate = adToBs(new Date());
 
@@ -45,18 +43,11 @@ export const WindowHeader: React.FC<WindowHeaderProps> = ({ onToggleSidebar }) =
             </span>
           </div>
 
-          <div className="flex items-center gap-1.5">
-            <button
-              onClick={() => recheckConnection()}
-              title={language === 'ne' ? 'पुनः सर्भर जाँच्नुहोस्' : 'Click to recheck server'}
-              className="flex items-center gap-1.5 hover:text-zinc-800 transition"
-            >
-              <span className={`w-1.5 h-1.5 rounded-full ${isOnline ? 'bg-emerald-500' : 'bg-amber-500'}`} />
-              <span className={isOnline ? 'text-zinc-700' : 'text-amber-700'}>
-                {isOnline ? t('server_online') : t('server_offline')}
-              </span>
-              {isChecking && <RefreshCw className="w-3 h-3 animate-spin ml-0.5 text-zinc-400" />}
-            </button>
+          <div className="flex items-center gap-2 text-zinc-500">
+            <span className="w-1.5 h-1.5 rounded-full bg-zinc-400" />
+            <span className="font-medium text-zinc-700">
+              {language === 'ne' ? 'दर्ता डेस्क नं. १ (सोधपुछ फाँट)' : 'Desk No. 1 (Registration Desk)'}
+            </span>
           </div>
         </div>
       </div>

@@ -88,3 +88,70 @@ def test_audit_logs():
     data = response.json()
     assert "logs" in data
     assert "total" in data
+
+
+def test_requests_crud_and_status_update():
+    # 1. Create request
+    create_payload = {
+        "citizen_name": "राम बहादुर थापा",
+        "citizen_phone": "९८५१२३४५६७",
+        "title": "सडक ढल निकास तथा पानी जमेको समस्या",
+        "description": "सडक अगाडि ढल थुनिएर आवतजावतमा कठिनाई",
+        "category": "पूर्वाधार",
+        "priority": "high",
+        "registration_date_bs": "२०८१।०५।३०"
+    }
+    res = client.post("/api/v1/requests/", json=create_payload)
+    assert res.status_code == 201
+    created = res.json()
+    assert created["success"] is True
+    case_id = created["case_id"]
+
+    # 2. Get request details
+    get_res = client.get(f"/api/v1/requests/{case_id}")
+    assert get_res.status_code == 200
+    details = get_res.json()
+    assert details["case_id"] == case_id
+    assert details["status"] == "registered"
+
+    # 3. Update status & add justification
+    patch_res = client.patch(
+        f"/api/v1/requests/{case_id}",
+        json={"status": "in_progress", "justification": "स्थलगत निरीक्षण टोली खटाइयो"}
+    )
+    assert patch_res.status_code == 200
+    assert patch_res.json()["status"] == "in_progress"
+
+    # 4. Add milestone
+    mile_res = client.post(
+        f"/api/v1/requests/{case_id}/milestones",
+        json={"milestone": "स्थलगत निरीक्षण", "description": "प्राविधिक टोलीले स्थलगत नापजाँच सम्पन्न गर्यो"}
+    )
+    assert mile_res.status_code == 200
+    assert mile_res.json()["success"] is True
+
+def test_reports_summary():
+    res = client.get("/api/v1/reports/summary")
+    assert res.status_code == 200
+    data = res.json()
+    assert data["status"] == "success"
+    assert "kpi" in data
+    assert "total_visitors" in data["kpi"]
+    assert "resolution_rate" in data["kpi"]
+    assert "department_breakdown" in data
+    assert len(data["department_breakdown"]) >= 1
+
+def test_officer_crud():
+    unique_suffix = "test_user_99"
+    payload = {
+        "username": unique_suffix,
+        "email": f"{unique_suffix}@police.gov.np",
+        "password": "Password@123",
+        "full_name_en": "Test Officer",
+        "full_name_ne": "परीक्षण अधिकृत",
+        "rank_designation": "प्रहरी सहायक निरीक्षक",
+        "role": "department_officer",
+        "badge_number": "POL-TEST-99"
+    }
+    res = client.post("/api/v1/officers/", json=payload)
+    assert res.status_code in [201, 400] # 201 if first time, 400 if already created

@@ -1,11 +1,9 @@
 import React, { useState } from 'react';
 import { Shield, User, Lock, Eye, EyeOff } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { useApiConfig } from '../context/ApiConfigContext';
 
 export const Login: React.FC = () => {
   const { login } = useAuth();
-  const { isOnline } = useApiConfig();
   const [username, setUsername] = useState('admin');
   const [password, setPassword] = useState('Admin@123');
   const [showPassword, setShowPassword] = useState(false);
@@ -29,13 +27,8 @@ export const Login: React.FC = () => {
     }
   };
 
-  const handleQuickFill = (u: string, p: string) => {
-    setUsername(u);
-    setPassword(p);
-  };
-
   return (
-    <div className="min-h-screen bg-zinc-50 flex flex-col justify-center items-center p-4 select-none">
+    <div className="min-h-screen bg-zinc-50 flex flex-col justify-center items-center p-4 select-none font-sans">
       <div className="w-full max-w-sm bg-white rounded-lg border border-zinc-200 shadow-xs overflow-hidden">
         {/* Minimal Header */}
         <div className="p-6 text-center border-b border-zinc-100">
@@ -48,8 +41,8 @@ export const Login: React.FC = () => {
           <p className="text-xs text-zinc-500 mt-0.5">
             नेपाल प्रहरी | सेवाग्राही व्यवस्थापन प्रणाली
           </p>
-          <div className="mt-2.5 inline-block px-2 py-0.5 rounded bg-zinc-100 text-[10px] font-mono text-zinc-600 border border-zinc-200">
-            {isOnline ? 'सर्भर अनलाइन' : 'स्थानीय अफलाइन मोड'}
+          <div className="mt-2.5 inline-block px-2.5 py-0.5 rounded bg-zinc-100 text-[11px] text-zinc-600 border border-zinc-200">
+            नेपाल सरकारको आधिकारिक प्रणाली
           </div>
         </div>
 
@@ -71,6 +64,7 @@ export const Login: React.FC = () => {
                 type="text"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
+                placeholder="उदा: admin वा ब्याच नं."
                 className="w-full pl-9 pr-3 py-2 text-xs bg-zinc-50 border border-zinc-200 rounded outline-none focus:border-zinc-400 focus:bg-white text-zinc-900"
                 required
               />
@@ -87,6 +81,7 @@ export const Login: React.FC = () => {
                 type={showPassword ? 'text' : 'password'}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
+                placeholder="गोप्य पासवर्ड प्रविष्ट गर्नुहोस्"
                 className="w-full pl-9 pr-9 py-2 text-xs bg-zinc-50 border border-zinc-200 rounded outline-none focus:border-zinc-400 focus:bg-white text-zinc-900"
                 required
               />
@@ -108,32 +103,10 @@ export const Login: React.FC = () => {
             {loading ? 'लगइन हुँदैछ...' : 'प्रणालीमा प्रवेश गर्नुहोस्'}
           </button>
 
-          {/* Quick Login Helper */}
+          {/* Official Security Footer */}
           <div className="pt-3 border-t border-zinc-100 text-[11px] text-zinc-400 text-center">
-            <span className="block mb-1.5 text-zinc-500">द्रुत परीक्षण खाताहरू:</span>
-            <div className="flex justify-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => handleQuickFill('admin', 'Admin@123')}
-                className="px-2 py-0.5 rounded bg-zinc-100 hover:bg-zinc-200 text-zinc-700 transition"
-              >
-                Admin
-              </button>
-              <button
-                type="button"
-                onClick={() => handleQuickFill('reception', 'Reception@123')}
-                className="px-2 py-0.5 rounded bg-zinc-100 hover:bg-zinc-200 text-zinc-700 transition"
-              >
-                Reception
-              </button>
-              <button
-                type="button"
-                onClick={() => handleQuickFill('head_admin', 'Head@123')}
-                className="px-2 py-0.5 rounded bg-zinc-100 hover:bg-zinc-200 text-zinc-700 transition"
-              >
-                Dept Head
-              </button>
-            </div>
+            <p className="text-zinc-500 font-medium">सुरक्षित आधिकारिक पहुँच</p>
+            <p className="text-[10px] text-zinc-400 mt-0.5">अधिकृत प्रहरी कर्मचारीहरूका लागि मात्र। अनधिकृत प्रवेश दण्डनीय छ।</p>
           </div>
         </form>
       </div>

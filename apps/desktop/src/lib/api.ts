@@ -440,3 +440,79 @@ export async function askPoliceAI(query: string): Promise<{ answer: string; fact
     answer: "हाल दर्ता पुस्तिकामा १ वटा काम नभएको (सुमित्रा अधिकारी - सर्जमिन मुचुल्का अपुग) र १ वटा प्रक्रियामा रहेको (दिपक श्रेष्ठ - नागरिकता प्रमाण पत्र प्रमाणीकरण) केस छन्। बाँकी ५ वटा सेवाग्राहीको काम सफलतापूर्वक सम्पन्न भएको छ।"
   };
 }
+
+
+export interface ReportSummary {
+  status: string;
+  generated_at: string;
+  kpi: {
+    total_visitors: number;
+    completed: number;
+    delayed: number;
+    in_progress: number;
+    on_premises: number;
+    resolution_rate: number;
+    total_cases: number;
+    resolved_cases: number;
+    pending_cases: number;
+    in_progress_cases: number;
+  };
+  department_breakdown: Array<{
+    id: string;
+    code: string;
+    name_ne: string;
+    name_en: string;
+    total_visitors: number;
+    completed: number;
+    delayed: number;
+    in_progress: number;
+    total_cases: number;
+    officer_count: number;
+    resolution_rate: number;
+  }>;
+  delay_reasons: Array<{
+    reason: string;
+    count: number;
+  }>;
+}
+
+export async function fetchReportSummary(): Promise<ReportSummary | null> {
+  try {
+    const res = await fetch(`${getBaseApiUrl()}/api/v1/reports/summary`, {
+      headers: getAuthHeader(),
+      signal: AbortSignal.timeout(4000)
+    });
+    if (res.ok) {
+      return await res.json();
+    }
+  } catch (err) {
+    console.warn('Report summary fetch error:', err);
+  }
+  return null;
+}
+
+export async function updateCaseRequest(id: string, payload: any): Promise<any> {
+  const res = await fetch(`${getBaseApiUrl()}/api/v1/requests/${id}`, {
+    method: 'PATCH',
+    headers: getAuthHeader(),
+    body: JSON.stringify(payload)
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || 'केस अद्यावधिक गर्न सकिएन');
+  }
+  return await res.json();
+}
+
+export async function addCaseMilestone(id: string, payload: { milestone: string; description: string; next_action?: string }): Promise<any> {
+  const res = await fetch(`${getBaseApiUrl()}/api/v1/requests/${id}/milestones`, {
+    method: 'POST',
+    headers: getAuthHeader(),
+    body: JSON.stringify(payload)
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || 'प्रगति चरण अभिलेख गर्न सकिएन');
+  }
+  return await res.json();
+}
