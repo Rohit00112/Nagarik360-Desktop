@@ -85,16 +85,16 @@ export const Officers: React.FC = () => {
               key={o.id || o.username}
               className="bg-white p-4 rounded-lg border border-zinc-200 flex items-start gap-3.5 hover:border-zinc-300 transition"
             >
-              <div className="w-10 h-10 rounded bg-zinc-100 border border-zinc-200 flex items-center justify-center font-semibold text-xs text-zinc-700 shrink-0">
+              <div className="w-10 h-10 rounded-full bg-police-50 border border-police-200 flex items-center justify-center font-bold text-xs text-police-700 shrink-0 shadow-2xs">
                 {language === 'ne' ? o.full_name_ne.slice(0, 2) : o.full_name_en.slice(0, 2)}
               </div>
 
               <div className="flex-1 space-y-1">
                 <div className="flex items-center justify-between">
-                  <h2 className="text-xs font-semibold text-zinc-900">
+                  <h2 className="text-xs font-bold text-police-950">
                     {language === 'ne' ? o.full_name_ne : o.full_name_en}
                   </h2>
-                  <span className="text-[10px] font-mono font-medium px-2 py-0.5 rounded bg-zinc-100 text-zinc-700 border border-zinc-200">
+                  <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-police-50 text-police-800 border border-police-200">
                     {o.badge_number}
                   </span>
                 </div>

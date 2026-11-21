@@ -87,7 +87,7 @@ export const AIIntelligence: React.FC = () => {
               <button
                 type="submit"
                 disabled={isSearching}
-                className="bg-zinc-900 hover:bg-zinc-800 disabled:bg-zinc-300 text-white text-xs font-medium px-4 py-2 rounded transition flex items-center gap-1.5 shrink-0"
+                className="bg-police-700 hover:bg-police-800 disabled:bg-police-300 text-white text-xs font-medium px-4 py-2 rounded transition flex items-center gap-1.5 shrink-0 shadow-xs"
               >
                 <Search className="w-3.5 h-3.5" />
                 <span>{isSearching ? (language === 'ne' ? 'खोज्दै...' : 'Searching...') : t('ai_search_btn')}</span>
@@ -228,7 +228,7 @@ export const AIIntelligence: React.FC = () => {
               <button
                 type="submit"
                 disabled={isAsking}
-                className="w-full bg-zinc-900 hover:bg-zinc-800 disabled:bg-zinc-300 text-white text-xs font-medium py-2 rounded transition flex items-center justify-center gap-1.5"
+                className="w-full bg-police-700 hover:bg-police-800 disabled:bg-police-300 text-white text-xs font-medium py-2 rounded transition flex items-center justify-center gap-1.5 shadow-xs"
               >
                 <Send className="w-3.5 h-3.5" />
                 <span>{isAsking ? (language === 'ne' ? 'विश्लेषण गर्दैछ...' : 'Analyzing...') : t('ai_query_btn')}</span>

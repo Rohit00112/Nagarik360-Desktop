@@ -87,12 +87,21 @@ export const Settings: React.FC = () => {
 
       <form onSubmit={handleSave} className="space-y-6">
         {/* Section 1: Office & Desk Profile */}
-        <div className="bg-white p-5 rounded-lg border border-zinc-200 space-y-4">
-          <div className="flex items-center gap-2 pb-2 border-b border-zinc-100">
-            <Building2 className="w-4 h-4 text-zinc-700" />
-            <h2 className="text-xs font-semibold text-zinc-900">
-              {language === 'ne' ? 'कार्यालय तथा सहायता कक्ष विवरण' : 'Police Station & Citizen Desk Profile'}
-            </h2>
+        <div className="bg-white p-5 rounded-lg border border-police-100 shadow-2xs space-y-4">
+          <div className="flex items-center justify-between pb-3 border-b border-police-100">
+            <div className="flex items-center gap-3">
+              <div className="w-11 h-11 rounded-full border-2 border-police-200 overflow-hidden bg-white shadow-xs p-0.5 shrink-0">
+                <img src="/logo.png" alt="Nepal Police Emblem" className="w-full h-full object-contain" />
+              </div>
+              <div>
+                <h2 className="text-xs font-bold text-police-950">
+                  {language === 'ne' ? 'कार्यालय तथा सहायता कक्ष विवरण' : 'Police Station & Citizen Desk Profile'}
+                </h2>
+                <p className="text-[11px] text-zinc-500">
+                  {language === 'ne' ? 'नेपाल प्रहरी आधिकारिक डिजिटल छाप तथा मुचुल्का पहिचान' : 'Official Nepal Police seal and desk credentials'}
+                </p>
+              </div>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -333,7 +342,7 @@ export const Settings: React.FC = () => {
         <div className="flex justify-end pt-2">
           <button
             type="submit"
-            className="flex items-center gap-1.5 bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium px-5 py-2.5 rounded transition"
+            className="flex items-center gap-1.5 bg-police-700 hover:bg-police-800 text-white text-xs font-medium px-5 py-2.5 rounded-lg shadow-xs transition"
           >
             <Save className="w-3.5 h-3.5" />
             <span>{language === 'ne' ? 'सेटिङ्स सुरक्षित गर्नुहोस्' : 'Save Configuration'}</span>

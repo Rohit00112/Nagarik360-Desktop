@@ -329,7 +329,7 @@ export const VisitorRegistration: React.FC<VisitorRegistrationProps> = ({ onNavi
               <button
                 type="submit"
                 disabled={submitting}
-                className="px-4 py-1.5 bg-zinc-900 hover:bg-zinc-800 disabled:bg-zinc-400 text-white rounded-md text-xs font-medium shadow-xs transition flex items-center gap-1.5"
+                className="px-4 py-1.5 bg-police-700 hover:bg-police-800 disabled:bg-police-300 text-white rounded-md text-xs font-medium shadow-xs transition flex items-center gap-1.5"
               >
                 <Save className="w-3.5 h-3.5" />
                 <span>{submitting ? (language === 'ne' ? 'दर्ता हुँदैछ...' : 'Saving...') : t('reg_submit_btn')}</span>
@@ -339,13 +339,13 @@ export const VisitorRegistration: React.FC<VisitorRegistrationProps> = ({ onNavi
         </div>
 
         {/* Right Recommendation Panel (5 cols) */}
-        <div className="lg:col-span-5 bg-white p-5 rounded-lg border border-zinc-200 shadow-2xs space-y-4">
-          <div className="flex items-center justify-between pb-2.5 border-b border-zinc-100">
-            <span className="text-xs font-semibold text-zinc-900">
+        <div className="lg:col-span-5 bg-white p-5 rounded-lg border border-police-100 shadow-2xs space-y-4">
+          <div className="flex items-center justify-between pb-2.5 border-b border-police-100">
+            <span className="text-xs font-bold text-police-950">
               {t('reg_ai_precedent_title')}
             </span>
             {isAiLoading && (
-              <span className="text-[10px] text-zinc-400 font-mono">
+              <span className="text-[10px] text-police-600 font-mono animate-pulse">
                 {language === 'ne' ? 'खोजिँदैछ...' : 'Searching...'}
               </span>
             )}
@@ -354,20 +354,20 @@ export const VisitorRegistration: React.FC<VisitorRegistrationProps> = ({ onNavi
           {aiSuggestions ? (
             <div className="space-y-3.5 text-xs">
               {/* Suggestion Card */}
-              <div className="p-3.5 bg-zinc-50 rounded-lg border border-zinc-200 space-y-2">
+              <div className="p-3.5 bg-police-50/70 rounded-lg border border-police-200 space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] text-zinc-500 font-medium">{language === 'ne' ? 'सिफारिस शाखा' : 'Recommended Branch'}</span>
-                  <span className="text-[10px] font-mono text-zinc-800 bg-zinc-200 px-1.5 py-0.2 rounded font-medium">
+                  <span className="text-[11px] text-police-700 font-medium">{language === 'ne' ? 'सिफारिस शाखा' : 'Recommended Branch'}</span>
+                  <span className="text-[10px] font-mono text-police-900 bg-police-200 px-1.5 py-0.2 rounded font-medium">
                     {aiSuggestions.topConfidence} Confidence
                   </span>
                 </div>
 
-                <div className="font-semibold text-zinc-900 text-sm">
+                <div className="font-bold text-police-950 text-sm">
                   {aiSuggestions.recommendedDepartment}
                 </div>
 
                 {aiSuggestions.recommendedOfficer && (
-                  <div className="text-[11px] text-zinc-600">
+                  <div className="text-[11px] text-police-800">
                     {language === 'ne' ? 'जिम्मेवार अधिकृत:' : 'Officer:'} <span className="font-medium text-zinc-800">{aiSuggestions.recommendedOfficer}</span>
                   </div>
                 )}

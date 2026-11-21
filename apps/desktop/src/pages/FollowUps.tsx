@@ -101,8 +101,8 @@ export const FollowUps: React.FC = () => {
             onClick={() => setStatusFilter('all')}
             className={`px-3 py-1.5 rounded transition ${
               statusFilter === 'all'
-                ? 'bg-zinc-900 text-white font-medium'
-                : 'bg-white border border-zinc-200 text-zinc-600 hover:bg-zinc-50'
+                ? 'bg-police-700 text-white font-medium shadow-xs'
+                : 'bg-white border border-zinc-200 text-zinc-600 hover:bg-police-50'
             }`}
           >
             {t('tab_all')} ({formatNum(visitors.length)})
@@ -111,8 +111,8 @@ export const FollowUps: React.FC = () => {
             onClick={() => setStatusFilter('काम नभएको')}
             className={`px-3 py-1.5 rounded transition ${
               statusFilter === 'काम नभएको'
-                ? 'bg-zinc-900 text-white font-medium'
-                : 'bg-white border border-zinc-200 text-zinc-600 hover:bg-zinc-50'
+                ? 'bg-police-700 text-white font-medium shadow-xs'
+                : 'bg-white border border-zinc-200 text-zinc-600 hover:bg-police-50'
             }`}
           >
             {t('status_delayed')} ({formatNum(delayedCount)})
@@ -121,8 +121,8 @@ export const FollowUps: React.FC = () => {
             onClick={() => setStatusFilter('प्रक्रियामा')}
             className={`px-3 py-1.5 rounded transition ${
               statusFilter === 'प्रक्रियामा'
-                ? 'bg-zinc-900 text-white font-medium'
-                : 'bg-white border border-zinc-200 text-zinc-600 hover:bg-zinc-50'
+                ? 'bg-police-700 text-white font-medium shadow-xs'
+                : 'bg-white border border-zinc-200 text-zinc-600 hover:bg-police-50'
             }`}
           >
             {t('status_in_progress')} ({formatNum(inProgressCount)})

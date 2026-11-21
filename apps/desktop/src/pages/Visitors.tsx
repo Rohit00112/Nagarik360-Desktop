@@ -194,10 +194,10 @@ export const Visitors: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-zinc-200">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-lg font-semibold text-zinc-900 tracking-tight">
+            <h1 className="text-lg font-bold text-police-950 tracking-tight">
               {t('ledger_title')}
             </h1>
-            <span className="bg-zinc-100 text-zinc-700 text-[10px] font-medium px-2 py-0.5 rounded border border-zinc-200">
+            <span className="bg-police-50 text-police-800 text-[10px] font-semibold px-2 py-0.5 rounded border border-police-200">
               {t('ledger_badge')}
             </span>
           </div>
@@ -253,13 +253,13 @@ export const Visitors: React.FC = () => {
             onClick={() => setStatusFilter('all')}
             className={`px-3 py-1.5 rounded transition flex items-center gap-1.5 ${
               statusFilter === 'all'
-                ? 'bg-zinc-900 text-white font-medium'
-                : 'text-zinc-600 hover:bg-zinc-100 bg-zinc-50'
+                ? 'bg-police-700 text-white font-medium shadow-xs'
+                : 'text-zinc-600 hover:bg-police-50 bg-zinc-50'
             }`}
           >
             <span>{t('tab_all')}</span>
             <span className={`text-[10px] px-1.5 py-0.2 rounded font-mono ${
-              statusFilter === 'all' ? 'bg-zinc-700 text-white' : 'bg-zinc-200 text-zinc-700'
+              statusFilter === 'all' ? 'bg-police-900 text-gold-400' : 'bg-zinc-200 text-zinc-700'
             }`}>
               {formatNum(stats.total)}
             </span>
@@ -269,13 +269,13 @@ export const Visitors: React.FC = () => {
             onClick={() => setStatusFilter('काम भएको')}
             className={`px-3 py-1.5 rounded transition flex items-center gap-1.5 ${
               statusFilter === 'काम भएको'
-                ? 'bg-zinc-900 text-white font-medium'
+                ? 'bg-police-700 text-white font-medium shadow-xs'
                 : 'text-emerald-700 hover:bg-emerald-50 bg-emerald-50/50'
             }`}
           >
             <span>{t('tab_completed')}</span>
             <span className={`text-[10px] px-1.5 py-0.2 rounded font-mono ${
-              statusFilter === 'काम भएको' ? 'bg-zinc-700 text-white' : 'bg-emerald-100 text-emerald-800'
+              statusFilter === 'काम भएको' ? 'bg-police-900 text-emerald-300' : 'bg-emerald-100 text-emerald-800'
             }`}>
               {formatNum(stats.completed)}
             </span>
@@ -285,13 +285,13 @@ export const Visitors: React.FC = () => {
             onClick={() => setStatusFilter('काम नभएको')}
             className={`px-3 py-1.5 rounded transition flex items-center gap-1.5 ${
               statusFilter === 'काम नभएको'
-                ? 'bg-zinc-900 text-white font-medium'
-                : 'text-rose-700 hover:bg-rose-50 bg-rose-50/50'
+                ? 'bg-police-700 text-white font-medium shadow-xs'
+                : 'text-crimson-700 hover:bg-crimson-50 bg-crimson-50/50'
             }`}
           >
             <span>{t('tab_delayed')}</span>
             <span className={`text-[10px] px-1.5 py-0.2 rounded font-mono ${
-              statusFilter === 'काम नभएको' ? 'bg-zinc-700 text-white' : 'bg-rose-100 text-rose-800'
+              statusFilter === 'काम नभएको' ? 'bg-police-900 text-crimson-300' : 'bg-crimson-100 text-crimson-800'
             }`}>
               {formatNum(stats.delayed)}
             </span>
@@ -301,13 +301,13 @@ export const Visitors: React.FC = () => {
             onClick={() => setStatusFilter('प्रक्रियामा')}
             className={`px-3 py-1.5 rounded transition flex items-center gap-1.5 ${
               statusFilter === 'प्रक्रियामा'
-                ? 'bg-zinc-900 text-white font-medium'
+                ? 'bg-police-700 text-white font-medium shadow-xs'
                 : 'text-amber-700 hover:bg-amber-50 bg-amber-50/50'
             }`}
           >
             <span>{t('tab_in_progress')}</span>
             <span className={`text-[10px] px-1.5 py-0.2 rounded font-mono ${
-              statusFilter === 'प्रक्रियामा' ? 'bg-zinc-700 text-white' : 'bg-amber-100 text-amber-800'
+              statusFilter === 'प्रक्रियामा' ? 'bg-police-900 text-amber-300' : 'bg-amber-100 text-amber-800'
             }`}>
               {formatNum(stats.inProgress)}
             </span>
@@ -317,13 +317,13 @@ export const Visitors: React.FC = () => {
             onClick={() => setStatusFilter('on_premises')}
             className={`px-3 py-1.5 rounded transition flex items-center gap-1.5 ${
               statusFilter === 'on_premises'
-                ? 'bg-zinc-900 text-white font-medium'
-                : 'text-zinc-700 hover:bg-zinc-100 bg-zinc-50'
+                ? 'bg-police-700 text-white font-medium shadow-xs'
+                : 'text-zinc-700 hover:bg-police-50 bg-zinc-50'
             }`}
           >
             <span>{t('tab_on_premises')}</span>
             <span className={`text-[10px] px-1.5 py-0.2 rounded font-mono ${
-              statusFilter === 'on_premises' ? 'bg-zinc-700 text-white' : 'bg-zinc-200 text-zinc-700'
+              statusFilter === 'on_premises' ? 'bg-police-900 text-gold-400' : 'bg-zinc-200 text-zinc-700'
             }`}>
               {formatNum(stats.onPremises)}
             </span>
@@ -356,18 +356,18 @@ export const Visitors: React.FC = () => {
         <div className="overflow-x-auto max-h-[70vh] relative">
           <table className="w-full text-left text-xs border-collapse">
             {/* Sticky Header */}
-            <thead className="bg-zinc-50 text-zinc-700 font-semibold border-b border-zinc-200 sticky top-0 z-20 shadow-xs">
-              <tr className="divide-x divide-zinc-200">
+            <thead className="bg-police-50/90 text-police-950 font-bold border-b border-police-200 sticky top-0 z-20 shadow-xs">
+              <tr className="divide-x divide-police-100">
                 {/* 1. S.N. (Sticky Left) */}
                 <th 
                   onClick={() => toggleSort('sn')}
-                  className="py-2.5 px-2 w-14 text-center sticky left-0 z-30 bg-zinc-100 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.06)] cursor-pointer hover:bg-zinc-200 transition whitespace-nowrap"
+                  className="py-2.5 px-2 w-14 text-center sticky left-0 z-30 bg-police-100/90 text-police-950 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.06)] cursor-pointer hover:bg-police-200 transition whitespace-nowrap"
                   title="Sort by SN"
                 >
                   <div className="flex items-center justify-center gap-1">
                     <span>{t('col_1_sn')}</span>
                     {sortField === 'sn' && (
-                      <span className="text-[10px]">{sortAsc ? '▲' : '▼'}</span>
+                      <span className="text-[10px] text-police-800">{sortAsc ? '▲' : '▼'}</span>
                     )}
                   </div>
                 </th>
@@ -375,26 +375,26 @@ export const Visitors: React.FC = () => {
                 {/* 2. Arrival Date & Time */}
                 <th 
                   onClick={() => toggleSort('arrival_date_bs')}
-                  className="py-2.5 px-3 min-w-[140px] w-36 cursor-pointer hover:bg-zinc-200 transition whitespace-nowrap"
+                  className="py-2.5 px-3 min-w-[140px] w-36 cursor-pointer hover:bg-police-100 transition whitespace-nowrap text-police-950"
                   title="Sort by Date"
                 >
                   <div className="flex items-center gap-1">
                     <span>{t('col_2_arrival')}</span>
                     {sortField === 'arrival_date_bs' && (
-                      <span className="text-[10px]">{sortAsc ? '▲' : '▼'}</span>
+                      <span className="text-[10px] text-police-800">{sortAsc ? '▲' : '▼'}</span>
                     )}
                   </div>
                 </th>
 
                 {/* 3. Departure Time */}
-                <th className="py-2.5 px-2 text-center min-w-[110px] w-28 whitespace-nowrap">
+                <th className="py-2.5 px-2 text-center min-w-[110px] w-28 whitespace-nowrap text-police-950">
                   {t('col_3_departure')}
                 </th>
 
                 {/* 4. Visitor Name (Sticky Left with Drop-shadow) */}
                 <th 
                   onClick={() => toggleSort('visitor_name')}
-                  className="py-2.5 px-3 min-w-[160px] w-44 sticky left-14 z-30 bg-zinc-100 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.06)] cursor-pointer hover:bg-zinc-200 transition whitespace-nowrap"
+                  className="py-2.5 px-3 min-w-[160px] w-44 sticky left-14 z-30 bg-police-100/90 text-police-950 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.06)] cursor-pointer hover:bg-police-200 transition whitespace-nowrap"
                   title="Sort by Name"
                 >
                   <div className="flex items-center gap-1">

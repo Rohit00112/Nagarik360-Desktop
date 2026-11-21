@@ -202,8 +202,8 @@ export const AuditLogs: React.FC = () => {
             onClick={() => setActionFilter('all')}
             className={`px-3 py-1.5 rounded transition ${
               actionFilter === 'all'
-                ? 'bg-zinc-900 text-white font-medium'
-                : 'text-zinc-600 hover:bg-zinc-100 bg-zinc-50'
+                ? 'bg-police-700 text-white font-medium shadow-xs'
+                : 'text-zinc-600 hover:bg-police-50 bg-zinc-50'
             }`}
           >
             {t('tab_all')} ({formatNum(logs.length)})
@@ -212,8 +212,8 @@ export const AuditLogs: React.FC = () => {
             onClick={() => setActionFilter('create')}
             className={`px-3 py-1.5 rounded transition ${
               actionFilter === 'create'
-                ? 'bg-zinc-900 text-white font-medium'
-                : 'text-zinc-600 hover:bg-zinc-100 bg-zinc-50'
+                ? 'bg-police-700 text-white font-medium shadow-xs'
+                : 'text-zinc-600 hover:bg-police-50 bg-zinc-50'
             }`}
           >
             {language === 'ne' ? 'नयाँ दर्ता' : 'Registrations'}
@@ -222,8 +222,8 @@ export const AuditLogs: React.FC = () => {
             onClick={() => setActionFilter('update')}
             className={`px-3 py-1.5 rounded transition ${
               actionFilter === 'update'
-                ? 'bg-zinc-900 text-white font-medium'
-                : 'text-zinc-600 hover:bg-zinc-100 bg-zinc-50'
+                ? 'bg-police-700 text-white font-medium shadow-xs'
+                : 'text-zinc-600 hover:bg-police-50 bg-zinc-50'
             }`}
           >
             {language === 'ne' ? 'सम्पादन / अद्यावधिक' : 'Updates'}
@@ -232,8 +232,8 @@ export const AuditLogs: React.FC = () => {
             onClick={() => setActionFilter('login')}
             className={`px-3 py-1.5 rounded transition ${
               actionFilter === 'login'
-                ? 'bg-zinc-900 text-white font-medium'
-                : 'text-zinc-600 hover:bg-zinc-100 bg-zinc-50'
+                ? 'bg-police-700 text-white font-medium shadow-xs'
+                : 'text-zinc-600 hover:bg-police-50 bg-zinc-50'
             }`}
           >
             {language === 'ne' ? 'प्रणाली प्रवेश' : 'Logins'}

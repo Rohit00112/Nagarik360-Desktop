@@ -159,12 +159,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <div key={gIdx} className="mb-4">
             {!isCollapsed ? (
               <div className="px-3.5 py-1">
-                <p className="text-[10px] font-semibold text-zinc-600 uppercase tracking-wider">
+                <p className="text-[10px] font-bold text-police-900/80 uppercase tracking-wider">
                   {language === 'ne' ? group.labelNe : group.labelEn}
                 </p>
               </div>
             ) : (
-              <div className="h-px bg-zinc-100 my-2 mx-3" />
+              <div className="h-px bg-police-100 my-2 mx-3" />
             )}
 
             <div className="mt-0.5 space-y-0.5 px-2">
@@ -181,18 +181,18 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       isCollapsed ? 'justify-center py-2' : 'justify-between px-2.5 py-1.5'
                     } rounded-md text-xs transition duration-150 group relative ${
                       active
-                        ? 'bg-zinc-900 text-white font-medium shadow-xs'
-                        : 'text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100'
+                        ? 'bg-police-700 text-white font-medium shadow-xs'
+                        : 'text-zinc-600 hover:text-police-950 hover:bg-police-50'
                     }`}
                   >
                     <div className="flex items-center gap-2.5 truncate">
-                      <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-white' : 'text-zinc-500 group-hover:text-zinc-800'}`} />
+                      <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-white' : 'text-police-400 group-hover:text-police-700'}`} />
                       {!isCollapsed && <span className="truncate">{itemLabel}</span>}
                     </div>
 
                     {!isCollapsed && item.count !== undefined && (
                       <span className={`text-[10px] px-1.5 py-0.2 rounded font-mono font-semibold ${
-                        active ? 'bg-zinc-700 text-white' : 'bg-rose-50 text-rose-700 border border-rose-200'
+                        active ? 'bg-police-900 text-gold-400' : 'bg-crimson-50 text-crimson-700 border border-crimson-200'
                       }`}>
                         {formatNum(item.count)}
                       </span>
@@ -200,10 +200,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
                     {/* Tooltip in collapsed mode */}
                     {isCollapsed && (
-                      <div className="hidden group-hover:flex absolute left-full ml-2 z-50 bg-zinc-900 text-white text-xs font-medium px-2 py-1 rounded shadow-lg whitespace-nowrap items-center gap-1.5">
+                      <div className="hidden group-hover:flex absolute left-full ml-2 z-50 bg-police-950 text-white text-xs font-medium px-2 py-1 rounded shadow-lg whitespace-nowrap items-center gap-1.5">
                         <span>{itemLabel}</span>
                         {item.count !== undefined && (
-                          <span className="text-[10px] bg-zinc-700 px-1 rounded text-zinc-300">
+                          <span className="text-[10px] bg-police-800 text-gold-400 px-1 rounded">
                             {formatNum(item.count)}
                           </span>
                         )}

@@ -95,7 +95,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
         <div className="flex items-center gap-2">
           <button
             onClick={() => onNavigate('new_entry')}
-            className="flex items-center gap-1.5 bg-zinc-900 hover:bg-zinc-800 text-white px-3 py-1.5 rounded-md text-xs font-medium shadow-xs transition"
+            className="flex items-center gap-1.5 bg-police-700 hover:bg-police-800 text-white px-3 py-1.5 rounded-md text-xs font-medium shadow-xs transition"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>{t('dash_quick_register')}</span>
@@ -103,9 +103,9 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
 
           <button
             onClick={() => onNavigate('visitors')}
-            className="flex items-center gap-1.5 bg-white hover:bg-zinc-50 text-zinc-700 border border-zinc-200 px-3 py-1.5 rounded-md text-xs font-medium shadow-xs transition"
+            className="flex items-center gap-1.5 bg-white hover:bg-police-50 text-police-900 border border-police-200 px-3 py-1.5 rounded-md text-xs font-medium shadow-xs transition"
           >
-            <BookOpen className="w-3.5 h-3.5 text-zinc-500" />
+            <BookOpen className="w-3.5 h-3.5 text-police-600" />
             <span>{t('dash_full_ledger')}</span>
           </button>
         </div>
@@ -118,16 +118,16 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
           onClick={() => setActiveFilter('all')}
           className={`p-3.5 rounded-lg border cursor-pointer transition ${
             activeFilter === 'all'
-              ? 'bg-zinc-900 text-white border-zinc-900 shadow-xs'
-              : 'bg-white hover:border-zinc-300 text-zinc-900 border-zinc-200'
+              ? 'bg-police-700 text-white border-police-700 shadow-xs'
+              : 'bg-white hover:border-police-300 text-zinc-900 border-zinc-200'
           }`}
         >
           <div className="flex items-center justify-between">
-            <span className={`text-xs font-medium ${activeFilter === 'all' ? 'text-zinc-300' : 'text-zinc-500'}`}>
+            <span className={`text-xs font-medium ${activeFilter === 'all' ? 'text-police-100' : 'text-zinc-500'}`}>
               {t('metric_total')}
             </span>
             <span className={`text-[10px] font-mono px-1.5 py-0.2 rounded ${
-              activeFilter === 'all' ? 'bg-zinc-800 text-zinc-300' : 'bg-zinc-100 text-zinc-600'
+              activeFilter === 'all' ? 'bg-police-800 text-gold-400' : 'bg-zinc-100 text-zinc-600'
             }`}>
               {formatNum(stats.total)}
             </span>
@@ -142,16 +142,16 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
           onClick={() => setActiveFilter('completed')}
           className={`p-3.5 rounded-lg border cursor-pointer transition ${
             activeFilter === 'completed'
-              ? 'bg-zinc-900 text-white border-zinc-900 shadow-xs'
-              : 'bg-white hover:border-zinc-300 text-zinc-900 border-zinc-200'
+              ? 'bg-police-700 text-white border-police-700 shadow-xs'
+              : 'bg-white hover:border-police-300 text-zinc-900 border-zinc-200'
           }`}
         >
           <div className="flex items-center justify-between">
-            <span className={`text-xs font-medium ${activeFilter === 'completed' ? 'text-zinc-300' : 'text-zinc-500'}`}>
+            <span className={`text-xs font-medium ${activeFilter === 'completed' ? 'text-police-100' : 'text-zinc-500'}`}>
               {t('metric_completed')}
             </span>
             <span className={`text-[10px] font-mono px-1.5 py-0.2 rounded ${
-              activeFilter === 'completed' ? 'bg-zinc-800 text-zinc-300' : 'bg-emerald-50 text-emerald-700'
+              activeFilter === 'completed' ? 'bg-police-800 text-gold-400' : 'bg-emerald-50 text-emerald-700'
             }`}>
               {Math.round((stats.done / (stats.total || 1)) * 100)}%
             </span>
@@ -166,21 +166,21 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
           onClick={() => setActiveFilter('pending')}
           className={`p-3.5 rounded-lg border cursor-pointer transition ${
             activeFilter === 'pending'
-              ? 'bg-zinc-900 text-white border-zinc-900 shadow-xs'
-              : 'bg-white hover:border-zinc-300 text-zinc-900 border-zinc-200'
+              ? 'bg-police-700 text-white border-police-700 shadow-xs'
+              : 'bg-white hover:border-police-300 text-zinc-900 border-zinc-200'
           }`}
         >
           <div className="flex items-center justify-between">
-            <span className={`text-xs font-medium ${activeFilter === 'pending' ? 'text-zinc-300' : 'text-zinc-500'}`}>
+            <span className={`text-xs font-medium ${activeFilter === 'pending' ? 'text-police-100' : 'text-zinc-500'}`}>
               {t('metric_delayed')}
             </span>
             <span className={`text-[10px] font-mono px-1.5 py-0.2 rounded ${
-              activeFilter === 'pending' ? 'bg-zinc-800 text-zinc-300' : 'bg-rose-50 text-rose-700'
+              activeFilter === 'pending' ? 'bg-police-800 text-gold-400' : 'bg-crimson-50 text-crimson-700'
             }`}>
               {formatNum(stats.notDone)}
             </span>
           </div>
-          <div className={`text-2xl font-bold tracking-tight mt-1 ${activeFilter === 'pending' ? 'text-white' : 'text-rose-700'}`}>
+          <div className={`text-2xl font-bold tracking-tight mt-1 ${activeFilter === 'pending' ? 'text-white' : 'text-crimson-700'}`}>
             {formatNum(stats.notDone)}
           </div>
         </div>
@@ -190,12 +190,12 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
           onClick={() => setActiveFilter('on_premises')}
           className={`p-3.5 rounded-lg border cursor-pointer transition ${
             activeFilter === 'on_premises'
-              ? 'bg-zinc-900 text-white border-zinc-900 shadow-xs'
-              : 'bg-white hover:border-zinc-300 text-zinc-900 border-zinc-200'
+              ? 'bg-police-700 text-white border-police-700 shadow-xs'
+              : 'bg-white hover:border-police-300 text-zinc-900 border-zinc-200'
           }`}
         >
           <div className="flex items-center justify-between">
-            <span className={`text-xs font-medium ${activeFilter === 'on_premises' ? 'text-zinc-300' : 'text-zinc-500'}`}>
+            <span className={`text-xs font-medium ${activeFilter === 'on_premises' ? 'text-police-100' : 'text-zinc-500'}`}>
               {t('metric_active')}
             </span>
             <span className={`text-[10px] font-mono px-1.5 py-0.2 rounded ${
@@ -226,8 +226,8 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
                 onClick={() => setActiveFilter(tab.key as any)}
                 className={`px-2.5 py-1 rounded-md text-xs font-medium transition ${
                   activeFilter === tab.key
-                    ? 'bg-zinc-900 text-white font-medium'
-                    : 'text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100'
+                    ? 'bg-police-700 text-white font-medium shadow-xs'
+                    : 'text-zinc-600 hover:text-police-950 hover:bg-police-50'
                 }`}
               >
                 {tab.label} <span className="text-[10px] font-mono">({formatNum(tab.count)})</span>

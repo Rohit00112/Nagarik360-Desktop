@@ -129,8 +129,8 @@ export const Requests: React.FC = () => {
               onClick={() => setStatusFilter(s.id)}
               className={`px-3 py-1.5 rounded transition whitespace-nowrap ${
                 statusFilter === s.id 
-                  ? 'bg-zinc-900 text-white font-medium' 
-                  : 'bg-white border border-zinc-200 text-zinc-600 hover:bg-zinc-50'
+                  ? 'bg-police-700 text-white font-medium shadow-xs' 
+                  : 'bg-white border border-zinc-200 text-zinc-600 hover:bg-police-50'
               }`}
             >
               {language === 'ne' ? s.labelNe : s.labelEn}
@@ -278,7 +278,7 @@ export const Requests: React.FC = () => {
                         type="button"
                         disabled={updating}
                         onClick={handleSaveUpdate}
-                        className="px-3 py-1 rounded bg-zinc-900 text-white text-xs font-medium flex items-center gap-1.5"
+                        className="px-3 py-1 rounded bg-police-700 hover:bg-police-800 text-white text-xs font-medium flex items-center gap-1.5 shadow-xs"
                       >
                         <Save className="w-3 h-3" />
                         <span>{updating ? 'सुरक्षित हुँदैछ...' : 'अद्यावधिक सुरक्षित गर्नुहोस्'}</span>
