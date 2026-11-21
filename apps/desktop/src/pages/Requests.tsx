@@ -3,13 +3,9 @@ import {
   FileText, 
   Search, 
   Filter, 
-  Plus, 
   CheckCircle, 
-  Clock, 
-  AlertTriangle, 
-  User, 
-  Building2,
-  RefreshCw
+  RefreshCw,
+  X
 } from 'lucide-react';
 import { CaseRequest } from '../lib/types';
 import { fetchRequests } from '../lib/api';
@@ -19,6 +15,8 @@ export const Requests: React.FC = () => {
   const [requests, setRequests] = useState<CaseRequest[]>([]);
   const [loading, setLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState('all');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedCase, setSelectedCase] = useState<CaseRequest | null>(null);
 
   const loadRequests = async () => {
     setLoading(true);
@@ -35,121 +33,183 @@ export const Requests: React.FC = () => {
     switch (status) {
       case 'resolved':
       case 'closed':
-        return <span className="bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2 py-0.5 rounded">सम्पन्न (Resolved)</span>;
+        return <span className="bg-emerald-50 text-emerald-700 border border-emerald-200/50 text-[10px] font-medium px-2 py-0.5 rounded">सम्पन्न (Resolved)</span>;
       case 'waiting_for_info':
       case 'on_hold':
-        return <span className="bg-amber-100 text-amber-800 text-[10px] font-bold px-2 py-0.5 rounded">कागजात अपुग (Waiting Info)</span>;
+        return <span className="bg-amber-50 text-amber-700 border border-amber-200/50 text-[10px] font-medium px-2 py-0.5 rounded">कागजात अपुग (Waiting Info)</span>;
       case 'in_progress':
-        return <span className="bg-blue-100 text-blue-800 text-[10px] font-bold px-2 py-0.5 rounded">प्रक्रियामा (In Progress)</span>;
+        return <span className="bg-zinc-100 text-zinc-800 border border-zinc-200 text-[10px] font-medium px-2 py-0.5 rounded">प्रक्रियामा (In Progress)</span>;
       default:
-        return <span className="bg-slate-100 text-slate-800 text-[10px] font-bold px-2 py-0.5 rounded">दर्ता (Registered)</span>;
+        return <span className="bg-zinc-100 text-zinc-700 border border-zinc-200 text-[10px] font-medium px-2 py-0.5 rounded">दर्ता (Registered)</span>;
     }
   };
+
+  const filtered = requests.filter(r => {
+    if (!searchQuery) return true;
+    return (
+      r.case_id.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      r.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (r.department_name && r.department_name.toLowerCase().includes(searchQuery.toLowerCase()))
+    );
+  });
 
   return (
     <div className="p-6 max-w-7xl mx-auto space-y-6">
       {/* Title */}
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-2 border-b border-slate-200">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-zinc-200">
         <div>
-          <h1 className="text-xl font-bold text-slate-900 tracking-tight flex items-center gap-2">
-            <FileText className="w-5 h-5 text-crimson-800" />
-            <span>उजुरी तथा निवेदन केस फाइलहरू (Case Complaints & Applications)</span>
+          <h1 className="text-lg font-semibold text-zinc-900 tracking-tight">
+            उजुरी तथा निवेदन केस फाइलहरू (Case Complaints & Applications)
           </h1>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-xs text-zinc-500 mt-0.5">
             नागरिक सहायता कक्षबाट दर्ता भई सम्बन्धित शाखामा सम्प्रेषण गरिएका औपचारिक निवेदन तथा उजुरीहरूको अनुगमन
           </p>
         </div>
 
         <button
           onClick={loadRequests}
-          className="p-1.5 text-slate-600 hover:text-slate-900 bg-white border border-slate-300 rounded-lg shadow-sm"
+          className="p-1.5 text-zinc-600 hover:text-zinc-900 bg-white border border-zinc-200 rounded text-xs font-medium transition flex items-center gap-1.5 self-start sm:self-auto"
         >
-          <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+          <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+          <span>ताजा गर्नुहोस्</span>
         </button>
       </div>
 
-      {/* Filter Tabs */}
-      <div className="flex items-center gap-2 bg-white p-2 rounded-xl border border-slate-200 shadow-sm text-xs overflow-x-auto">
-        <Filter className="w-3.5 h-3.5 text-slate-400 ml-2" />
-        {['all', 'registered', 'in_progress', 'waiting_for_info', 'resolved'].map((s) => (
-          <button
-            key={s}
-            onClick={() => setStatusFilter(s)}
-            className={`px-3 py-1.5 rounded-lg font-medium transition whitespace-nowrap ${
-              statusFilter === s 
-                ? 'bg-crimson-800 text-white font-semibold' 
-                : 'text-slate-600 hover:bg-slate-100'
-            }`}
-          >
-            {s === 'all' && 'सबै केसहरू (All)'}
-            {s === 'registered' && 'नयाँ दर्ता (Registered)'}
-            {s === 'in_progress' && 'कारबाही प्रक्रियामा (In Progress)'}
-            {s === 'waiting_for_info' && 'कागजात अपुग (Waiting Info)'}
-            {s === 'resolved' && 'फछ्र्यौट / सम्पन्न (Resolved)'}
-          </button>
-        ))}
+      {/* Filter Tabs & Search */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex items-center gap-1.5 text-xs overflow-x-auto pb-1 sm:pb-0">
+          {[
+            { id: 'all', label: 'सबै केसहरू' },
+            { id: 'registered', label: 'नयाँ दर्ता' },
+            { id: 'in_progress', label: 'प्रक्रियामा' },
+            { id: 'waiting_for_info', label: 'कागजात अपुग' },
+            { id: 'resolved', label: 'सम्पन्न' }
+          ].map((s) => (
+            <button
+              key={s.id}
+              onClick={() => setStatusFilter(s.id)}
+              className={`px-3 py-1.5 rounded text-xs font-medium transition whitespace-nowrap ${
+                statusFilter === s.id 
+                  ? 'bg-zinc-900 text-white' 
+                  : 'bg-white border border-zinc-200 text-zinc-600 hover:bg-zinc-50'
+              }`}
+            >
+              {s.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="relative w-full sm:w-64">
+          <Search className="w-3.5 h-3.5 text-zinc-400 absolute left-2.5 top-2.5" />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="केस नं, विषय वा शाखा खोज्नुहोस्..."
+            className="w-full text-xs pl-8 pr-3 py-1.5 bg-white border border-zinc-200 rounded outline-none focus:border-zinc-400 text-zinc-900"
+          />
+        </div>
       </div>
 
       {/* Requests Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {loading ? (
-          <div className="col-span-full py-12 text-center text-slate-400">
-            <RefreshCw className="w-5 h-5 animate-spin mx-auto mb-2 text-crimson-800" />
-            केसहरू लोड हुँदैछ...
+          <div className="col-span-full py-12 text-center text-zinc-400 text-xs">
+            <RefreshCw className="w-4 h-4 animate-spin mx-auto mb-2 text-zinc-500" />
+            केसहरू लोड हुँदैछन्...
           </div>
-        ) : requests.length === 0 ? (
-          <div className="col-span-full py-12 text-center bg-white rounded-xl border border-slate-200 text-slate-400">
-            कुनै केस फेला परेन।
+        ) : filtered.length === 0 ? (
+          <div className="col-span-full py-12 text-center bg-white rounded-lg border border-zinc-200">
+            <CheckCircle className="w-6 h-6 text-zinc-400 mx-auto mb-2" />
+            <h3 className="text-sm font-semibold text-zinc-700">कुनै केस भेटिएन</h3>
+            <p className="text-xs text-zinc-400 mt-0.5">छानिएको फिल्टरमा कुनै उजुरी वा निवेदन दर्ता छैन।</p>
           </div>
         ) : (
-          requests.map((r) => (
-            <div
-              key={r.id || r.case_id}
-              className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-3 hover:border-slate-300 transition"
+          filtered.map((r) => (
+            <div 
+              key={r.id}
+              onClick={() => setSelectedCase(r)}
+              className="bg-white p-4 rounded-lg border border-zinc-200 hover:border-zinc-300 transition cursor-pointer space-y-3"
             >
-              <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-                <div className="flex items-center gap-2">
-                  <span className="font-mono font-bold text-xs bg-slate-100 text-slate-800 px-2 py-0.5 rounded">
-                    {r.case_id}
-                  </span>
-                  <span className="text-[11px] text-slate-400">
-                    दर्ता मिति: {r.registration_date_bs}
-                  </span>
-                </div>
+              <div className="flex items-center justify-between">
+                <span className="font-mono text-xs font-semibold text-zinc-600">
+                  {r.case_id}
+                </span>
                 {getStatusBadge(r.status)}
               </div>
 
               <div>
-                <h3 className="text-sm font-bold text-slate-900 leading-snug">
+                <h3 className="text-xs font-semibold text-zinc-900">
                   {r.title}
                 </h3>
-                <p className="text-xs text-slate-600 mt-1 line-clamp-2">
+                <p className="text-xs text-zinc-500 mt-1 line-clamp-2">
                   {r.description}
                 </p>
               </div>
 
-              <div className="pt-2 border-t border-slate-100 grid grid-cols-2 gap-2 text-[11px] text-slate-600">
-                <div>
-                  <span className="text-slate-400">सेवाग्राही: </span>
-                  <span className="font-semibold text-slate-800">{r.citizen_name}</span>
-                </div>
-                <div>
-                  <span className="text-slate-400">सम्पर्क: </span>
-                  <span className="font-mono text-slate-800">{r.citizen_phone}</span>
-                </div>
-                <div>
-                  <span className="text-slate-400">शाखा: </span>
-                  <span className="font-semibold text-slate-800">{r.department_name || 'प्रशासन शाखा'}</span>
-                </div>
-                <div>
-                  <span className="text-slate-400">अधिकृत: </span>
-                  <span className="font-semibold text-slate-800">{r.assigned_officer_name || 'प्रशासन अधिकृत'}</span>
-                </div>
+              <div className="pt-2 border-t border-zinc-100 flex items-center justify-between text-[11px] text-zinc-500">
+                <span>शाखा: <strong className="text-zinc-800 font-medium">{r.department_name}</strong></span>
+                <span>अधिकृत: <strong className="text-zinc-800 font-medium">{r.assigned_officer_name || 'तोकिएको छैन'}</strong></span>
               </div>
             </div>
           ))
         )}
       </div>
+
+      {/* Case Details Drawer / Modal */}
+      {selectedCase && (
+        <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50">
+          <div className="bg-white rounded-lg border border-zinc-200 shadow-xl w-full max-w-lg overflow-hidden">
+            <div className="px-5 py-3 border-b border-zinc-200 flex items-center justify-between">
+              <div>
+                <span className="font-mono text-[11px] text-zinc-500">{selectedCase.case_id}</span>
+                <h3 className="text-sm font-semibold text-zinc-900">{selectedCase.title}</h3>
+              </div>
+              <button 
+                onClick={() => setSelectedCase(null)}
+                className="text-zinc-400 hover:text-zinc-700 p-1"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-5 space-y-4 text-xs">
+              <div>
+                <span className="text-zinc-500 block mb-0.5">स्थिति</span>
+                <div>{getStatusBadge(selectedCase.status)}</div>
+              </div>
+
+              <div>
+                <span className="text-zinc-500 block mb-0.5">विस्तृत व्यहोरा</span>
+                <p className="text-zinc-800 bg-zinc-50 p-2.5 rounded border border-zinc-200 leading-relaxed">
+                  {selectedCase.description}
+                </p>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3 pt-2 border-t border-zinc-100">
+                <div>
+                  <span className="text-zinc-500 block">सम्बन्धित शाखा</span>
+                  <span className="font-medium text-zinc-900">{selectedCase.department_name}</span>
+                </div>
+                <div>
+                  <span className="text-zinc-500 block">जिम्मेवार अधिकृत</span>
+                  <span className="font-medium text-zinc-900">{selectedCase.assigned_officer_name || 'तोकिएको छैन'}</span>
+                </div>
+              </div>
+
+              <div className="pt-3 border-t border-zinc-100 flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => setSelectedCase(null)}
+                  className="px-4 py-1.5 rounded bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium"
+                >
+                  बन्द गर्नुहोस्
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

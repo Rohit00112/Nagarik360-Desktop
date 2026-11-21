@@ -3,7 +3,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useApiConfig } from '../../context/ApiConfigContext';
 import { adToBs, toNepaliDigits } from '../../lib/nepaliDate';
 import { UserRole } from '../../lib/types';
-import { Shield, Wifi, WifiOff, RefreshCw, PanelLeft, Clock, Calendar } from 'lucide-react';
+import { Shield, Wifi, WifiOff, RefreshCw, PanelLeft, Calendar, User } from 'lucide-react';
 
 interface WindowHeaderProps {
   onToggleSidebar?: () => void;
@@ -15,125 +15,114 @@ export const WindowHeader: React.FC<WindowHeaderProps> = ({ onToggleSidebar }) =
   const { isOnline, isChecking, recheckConnection } = useApiConfig();
   const bsDate = adToBs(new Date());
 
-  const roles: { key: UserRole; label: string; fullTitle: string }[] = [
-    { key: 'super_admin', label: 'Admin', fullTitle: 'Super Administrator' },
-    { key: 'reception_staff', label: 'Reception', fullTitle: 'Nagarik Sahayak Staff' },
-    { key: 'department_head', label: 'Dept Head', fullTitle: 'Department Head' },
-    { key: 'department_officer', label: 'Officer', fullTitle: 'Investigating Officer' },
+  const roles: { key: UserRole; label: string }[] = [
+    { key: 'super_admin', label: 'Admin' },
+    { key: 'reception_staff', label: 'Reception' },
+    { key: 'department_head', label: 'Dept Head' },
+    { key: 'department_officer', label: 'Officer' },
   ];
 
   return (
-    <header className="bg-gradient-to-r from-crimson-950 via-crimson-900 to-crimson-950 text-white shadow-md select-none border-b border-crimson-950 z-30">
-      {/* Top micro-bar with Government of Nepal Police branding */}
-      <div className="px-4 py-1 flex flex-wrap items-center justify-between text-[11px] font-medium border-b border-crimson-800/60 text-crimson-100/90 gap-2">
+    <header className="bg-white border-b border-zinc-200 select-none z-30 shrink-0">
+      {/* Micro-status top bar */}
+      <div className="px-4 py-1.5 flex items-center justify-between text-[11px] border-b border-zinc-100 bg-zinc-50 text-zinc-500">
         <div className="flex items-center gap-2">
-          <span className="font-bold text-white tracking-wide">Government of Nepal | Nepal Police</span>
-          <span className="text-crimson-400">|</span>
-          <span className="truncate">नागरिक सहायता कक्ष (Citizen Service & Visitor Management System)</span>
+          <span className="font-semibold text-zinc-800">नेपाल प्रहरी</span>
+          <span className="text-zinc-300">•</span>
+          <span>नागरिक सहायता कक्ष (Citizen Assistance Desk)</span>
         </div>
 
-        <div className="flex items-center gap-3 ml-auto">
-          {/* Accurate Bikram Sambat Date & Gregorian Date */}
-          <div className="flex items-center gap-1.5 bg-crimson-950/60 px-2.5 py-0.5 rounded text-white font-mono text-[11px] border border-crimson-800/40">
-            <Calendar className="w-3 h-3 text-crimson-300" />
-            <span className="font-semibold text-rose-100">{bsDate.formatted}</span>
-            <span className="text-crimson-300 font-normal">({toNepaliDigits(new Date().toLocaleDateString('ne-NP'))})</span>
+        <div className="flex items-center gap-4 font-mono text-[11px]">
+          <div className="flex items-center gap-1.5 text-zinc-600">
+            <Calendar className="w-3 h-3 text-zinc-400" />
+            <span className="font-medium text-zinc-800">{bsDate.formatted}</span>
+            <span className="text-zinc-400">({toNepaliDigits(new Date().toLocaleDateString('ne-NP'))})</span>
           </div>
 
-          {/* Central Server Online Indicator */}
           <div className="flex items-center gap-1.5">
-            <button 
+            <button
               onClick={() => recheckConnection()}
-              title="Click to verify server connection"
-              className="flex items-center gap-1.5 bg-crimson-950/60 hover:bg-crimson-950 px-2.5 py-0.5 rounded text-xs transition border border-crimson-800/40"
+              title="Click to recheck server"
+              className="flex items-center gap-1.5 hover:text-zinc-800 transition"
             >
-              {isOnline ? (
-                <>
-                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                  <span className="text-emerald-300 font-semibold text-[11px]">Server Online</span>
-                </>
-              ) : (
-                <>
-                  <WifiOff className="w-3 h-3 text-amber-400" />
-                  <span className="text-amber-300 font-medium text-[11px]">Local/Offline</span>
-                </>
-              )}
-              {isChecking && <RefreshCw className="w-2.5 h-2.5 animate-spin ml-1 text-slate-300" />}
+              <span className={`w-1.5 h-1.5 rounded-full ${isOnline ? 'bg-emerald-500' : 'bg-amber-500'}`} />
+              <span className={isOnline ? 'text-zinc-700' : 'text-amber-700'}>
+                {isOnline ? 'Server Connected' : 'Offline Mode'}
+              </span>
+              {isChecking && <RefreshCw className="w-2.5 h-2.5 animate-spin ml-0.5 text-zinc-400" />}
             </button>
           </div>
         </div>
       </div>
 
       {/* Main Bar */}
-      <div className="px-4 py-2 flex flex-wrap items-center justify-between gap-3">
+      <div className="px-4 py-2.5 flex items-center justify-between gap-4">
         {/* Left Branding & Sidebar Toggle */}
         <div className="flex items-center gap-3">
           {onToggleSidebar && (
             <button
               onClick={onToggleSidebar}
-              title="Toggle Sidebar Navigation (Ctrl+B)"
-              className="p-1.5 rounded-lg bg-crimson-900 hover:bg-crimson-800 text-crimson-100 hover:text-white transition border border-crimson-700/60"
+              title="Toggle Sidebar (Ctrl+B)"
+              className="p-1.5 rounded-md hover:bg-zinc-100 text-zinc-600 hover:text-zinc-900 transition border border-transparent hover:border-zinc-200"
             >
               <PanelLeft className="w-4 h-4" />
             </button>
           )}
 
-          <div className="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center font-bold text-white border border-white/20 text-sm shadow-inner shrink-0">
-            ना.स.
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-base font-bold text-white tracking-wide leading-tight">
-                नागरिक सहायता – Nagarik360
-              </h1>
-              <span className="text-[10px] font-bold px-1.5 py-0.2 rounded bg-rose-500/20 text-rose-200 border border-rose-400/30">
-                Desktop
-              </span>
+          <div className="flex items-center gap-2.5">
+            <div className="w-7 h-7 rounded-md bg-zinc-900 text-white flex items-center justify-center font-bold text-xs tracking-tight">
+              ना
             </div>
-            <p className="text-[11px] text-crimson-200 leading-tight">
-              Police Citizen Assistance & Digital Ledger System
-            </p>
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="text-sm font-semibold text-zinc-900 tracking-tight leading-none">
+                  नागरिक सहायता
+                </span>
+                <span className="text-[10px] font-mono text-zinc-400 uppercase tracking-wider">
+                  Nagarik360
+                </span>
+              </div>
+              <p className="text-[11px] text-zinc-500 mt-0.5 leading-none">
+                Police Digital Visitor & Complaint Management
+              </p>
+            </div>
           </div>
         </div>
 
         {/* Right Controls: Role Switcher & User Profile */}
-        <div className="flex items-center gap-3 ml-auto">
-          {/* Quick Role Switcher */}
-          <div className="flex items-center bg-crimson-950/70 p-1 rounded-xl border border-crimson-700/60 text-xs shadow-inner">
-            <span className="text-[11px] text-crimson-200 px-2 font-semibold">Role:</span>
-            <div className="flex items-center gap-1">
-              {roles.map((r) => {
-                const active = user?.role === r.key;
-                return (
-                  <button
-                    key={r.key}
-                    onClick={() => switchRole(r.key)}
-                    title={`Switch active role to ${r.fullTitle}`}
-                    className={`px-3 py-1 rounded-lg text-xs transition duration-150 ${
-                      active
-                        ? 'bg-white text-crimson-950 shadow font-bold scale-[1.02]'
-                        : 'text-crimson-100 hover:text-white hover:bg-white/10 font-medium'
-                    }`}
-                  >
-                    {r.label}
-                  </button>
-                );
-              })}
-            </div>
+        <div className="flex items-center gap-4">
+          {/* Minimal Segmented Role Switcher */}
+          <div className="flex items-center bg-zinc-100 p-0.5 rounded-lg border border-zinc-200 text-xs">
+            {roles.map((r) => {
+              const active = user?.role === r.key;
+              return (
+                <button
+                  key={r.key}
+                  onClick={() => switchRole(r.key)}
+                  className={`px-2.5 py-1 rounded-md text-xs transition duration-150 font-medium ${
+                    active
+                      ? 'bg-white text-zinc-900 shadow-xs font-semibold'
+                      : 'text-zinc-600 hover:text-zinc-900 hover:bg-zinc-200/50'
+                  }`}
+                >
+                  {r.label}
+                </button>
+              );
+            })}
           </div>
 
           {/* User Profile */}
-          <div className="flex items-center gap-2.5 pl-3 border-l border-crimson-800/80">
+          <div className="flex items-center gap-2 pl-3 border-l border-zinc-200">
             <div className="text-right hidden sm:block">
-              <div className="text-xs font-bold text-white leading-tight">
+              <div className="text-xs font-semibold text-zinc-900 leading-tight">
                 {user?.full_name_ne || 'सन्तोष न्यौपाने'}
               </div>
-              <div className="text-[10px] text-crimson-200 font-medium leading-tight">
+              <div className="text-[10px] text-zinc-500 leading-tight">
                 {user?.rank_designation || 'प्रमुख प्रशासकीय अधिकृत'}
               </div>
             </div>
-            <div className="w-8 h-8 rounded-full bg-crimson-800 border border-white/20 flex items-center justify-center text-white text-xs font-bold shadow-md">
-              <Shield className="w-4 h-4 text-rose-200" />
+            <div className="w-7 h-7 rounded-full bg-zinc-100 border border-zinc-200 flex items-center justify-center text-zinc-700 text-xs font-semibold">
+              <User className="w-3.5 h-3.5 text-zinc-600" />
             </div>
           </div>
         </div>

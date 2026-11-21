@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Shield, Key, User, Lock, ArrowRight, Eye, EyeOff } from 'lucide-react';
+import { Shield, User, Lock, Eye, EyeOff } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useApiConfig } from '../context/ApiConfigContext';
 
@@ -35,65 +35,65 @@ export const Login: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-900 flex flex-col justify-center items-center p-4 select-none">
-      <div className="w-full max-w-md bg-white rounded-2xl shadow-2xl border border-slate-800 overflow-hidden">
-        {/* Police Crest Header */}
-        <div className="bg-gradient-to-r from-crimson-950 via-crimson-900 to-crimson-950 p-6 text-white text-center border-b border-crimson-800">
-          <div className="w-14 h-14 bg-white/10 rounded-2xl border border-white/20 flex items-center justify-center mx-auto mb-3 shadow-inner">
-            <Shield className="w-8 h-8 text-white" />
+    <div className="min-h-screen bg-zinc-50 flex flex-col justify-center items-center p-4 select-none">
+      <div className="w-full max-w-sm bg-white rounded-lg border border-zinc-200 shadow-xs overflow-hidden">
+        {/* Minimal Header */}
+        <div className="p-6 text-center border-b border-zinc-100">
+          <div className="w-10 h-10 bg-zinc-100 rounded-md border border-zinc-200 flex items-center justify-center mx-auto mb-3">
+            <Shield className="w-5 h-5 text-zinc-800" />
           </div>
-          <h1 className="text-lg font-bold tracking-wide">
+          <h1 className="text-base font-semibold text-zinc-900">
             नागरिक सहायता – Nagarik360
           </h1>
-          <p className="text-xs text-crimson-200 mt-0.5">
-            नेपाल प्रहरी | नागरिक सहायता तथा सेवाग्राही व्यवस्थापन प्रणाली
+          <p className="text-xs text-zinc-500 mt-0.5">
+            नेपाल प्रहरी | सेवाग्राही व्यवस्थापन प्रणाली
           </p>
-          <div className="mt-2 inline-block px-2.5 py-0.5 rounded bg-crimson-950 text-[10px] font-mono text-crimson-200 border border-crimson-800">
-            {isOnline ? 'केन्द्रीय सर्भर अनलाइन' : 'स्थानीय अफलाइन मोड'}
+          <div className="mt-2.5 inline-block px-2 py-0.5 rounded bg-zinc-100 text-[10px] font-mono text-zinc-600 border border-zinc-200">
+            {isOnline ? 'सर्भर अनलाइन' : 'स्थानीय अफलाइन मोड'}
           </div>
         </div>
 
         {/* Login Form */}
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
           {error && (
-            <div className="p-2.5 bg-rose-50 border border-rose-200 rounded-lg text-rose-700 text-xs font-medium">
+            <div className="p-2.5 bg-rose-50 border border-rose-200 rounded text-rose-700 text-xs font-medium">
               {error}
             </div>
           )}
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
-              प्रयोगकर्ता नाम / ब्याच नं. (Username / Badge)
+            <label className="block text-xs font-medium text-zinc-700 mb-1">
+              प्रयोगकर्ता नाम / ब्याच नं. (Username)
             </label>
             <div className="relative">
-              <User className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
+              <User className="w-4 h-4 text-zinc-400 absolute left-3 top-2.5" />
               <input
                 type="text"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                className="w-full pl-9 pr-3 py-2 text-xs border border-slate-300 rounded-lg outline-none focus:ring-1 focus:ring-crimson-800"
+                className="w-full pl-9 pr-3 py-2 text-xs bg-zinc-50 border border-zinc-200 rounded outline-none focus:border-zinc-400 focus:bg-white text-zinc-900"
                 required
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
-              गोप्य पासवर्ड (Security Password)
+            <label className="block text-xs font-medium text-zinc-700 mb-1">
+              गोप्य पासवर्ड (Password)
             </label>
             <div className="relative">
-              <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
+              <Lock className="w-4 h-4 text-zinc-400 absolute left-3 top-2.5" />
               <input
                 type={showPassword ? 'text' : 'password'}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full pl-9 pr-9 py-2 text-xs border border-slate-300 rounded-lg outline-none focus:ring-1 focus:ring-crimson-800"
+                className="w-full pl-9 pr-9 py-2 text-xs bg-zinc-50 border border-zinc-200 rounded outline-none focus:border-zinc-400 focus:bg-white text-zinc-900"
                 required
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600"
+                className="absolute right-3 top-2.5 text-zinc-400 hover:text-zinc-600"
               >
                 {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
@@ -103,49 +103,35 @@ export const Login: React.FC = () => {
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-crimson-800 hover:bg-crimson-900 text-white text-xs font-bold py-2.5 rounded-lg shadow-sm transition flex items-center justify-center gap-1.5"
+            className="w-full bg-zinc-900 hover:bg-zinc-800 disabled:bg-zinc-400 text-white font-medium text-xs py-2 px-4 rounded transition"
           >
-            <span>{loading ? 'प्रमाणीकरण हुँदैछ...' : 'सुरक्षित प्रणालीमा प्रवेश गर्नुहोस्'}</span>
-            <ArrowRight className="w-4 h-4" />
+            {loading ? 'लगइन हुँदैछ...' : 'प्रणालीमा प्रवेश गर्नुहोस्'}
           </button>
 
-          {/* Quick Demo Fill Buttons */}
-          <div className="pt-4 border-t border-slate-100">
-            <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-2 text-center">
-              द्रुत परीक्षण खाताहरू (Quick Role Access)
-            </p>
-            <div className="grid grid-cols-2 gap-2 text-[11px]">
+          {/* Quick Login Helper */}
+          <div className="pt-3 border-t border-zinc-100 text-[11px] text-zinc-400 text-center">
+            <span className="block mb-1.5 text-zinc-500">द्रुत परीक्षण खाताहरू:</span>
+            <div className="flex justify-center gap-1.5">
               <button
                 type="button"
                 onClick={() => handleQuickFill('admin', 'Admin@123')}
-                className="p-1.5 bg-slate-50 hover:bg-slate-100 rounded border border-slate-200 text-slate-700 text-left"
+                className="px-2 py-0.5 rounded bg-zinc-100 hover:bg-zinc-200 text-zinc-700 transition"
               >
-                <div className="font-bold">Super Admin</div>
-                <div className="text-[10px] text-slate-400">admin / Admin@123</div>
+                Admin
               </button>
               <button
                 type="button"
                 onClick={() => handleQuickFill('reception', 'Reception@123')}
-                className="p-1.5 bg-slate-50 hover:bg-slate-100 rounded border border-slate-200 text-slate-700 text-left"
+                className="px-2 py-0.5 rounded bg-zinc-100 hover:bg-zinc-200 text-zinc-700 transition"
               >
-                <div className="font-bold">Reception Staff</div>
-                <div className="text-[10px] text-slate-400">reception / Rec@123</div>
+                Reception
               </button>
               <button
                 type="button"
-                onClick={() => handleQuickFill('lekhadhikari', 'Officer@123')}
-                className="p-1.5 bg-slate-50 hover:bg-slate-100 rounded border border-slate-200 text-slate-700 text-left"
+                onClick={() => handleQuickFill('head_admin', 'Head@123')}
+                className="px-2 py-0.5 rounded bg-zinc-100 hover:bg-zinc-200 text-zinc-700 transition"
               >
-                <div className="font-bold">Department Head</div>
-                <div className="text-[10px] text-slate-400">lekhadhikari</div>
-              </button>
-              <button
-                type="button"
-                onClick={() => handleQuickFill('dsp_ram', 'Officer@123')}
-                className="p-1.5 bg-slate-50 hover:bg-slate-100 rounded border border-slate-200 text-slate-700 text-left"
-              >
-                <div className="font-bold">Investigating Officer</div>
-                <div className="text-[10px] text-slate-400">dsp_ram</div>
+                Dept Head
               </button>
             </div>
           </div>

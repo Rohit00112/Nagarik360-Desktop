@@ -196,8 +196,8 @@ export const Visitors: React.FC = () => {
             <h1 className="text-xl font-bold text-slate-900 tracking-tight">
               आधिकारिक नागरिक दर्ता पुस्तिका (१४ स्तम्भ डिजिटल लेजर)
             </h1>
-            <span className="bg-crimson-800 text-white text-[10px] font-bold px-2.5 py-0.5 rounded uppercase tracking-wide">
-              14-Column Ledger
+            <span className="bg-zinc-100 text-zinc-700 text-[10px] font-medium px-2 py-0.5 rounded border border-zinc-200">
+              १४ स्तम्भ आधिकारिक डिजिटल लेजर
             </span>
           </div>
           <p className="text-xs text-slate-500 mt-0.5">
@@ -325,7 +325,7 @@ export const Visitors: React.FC = () => {
             placeholder="नाम, फोन, ठेगाना, काम वा शाखा..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-9 pr-7 py-1.5 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-crimson-800 bg-white"
+            className="w-full pl-9 pr-7 py-1.5 text-xs border border-zinc-200 rounded outline-none focus:border-zinc-400 bg-white text-zinc-900"
           />
           {search && (
             <button
@@ -443,7 +443,7 @@ export const Visitors: React.FC = () => {
               {loading ? (
                 <tr>
                   <td colSpan={15} className="py-14 text-center text-slate-400">
-                    <RefreshCw className="w-6 h-6 animate-spin mx-auto mb-2 text-crimson-800" />
+                    <RefreshCw className="w-6 h-6 animate-spin mx-auto mb-2 text-zinc-500" />
                     दर्ता पुस्तिका लोड हुँदैछ...
                   </td>
                 </tr>
@@ -494,7 +494,7 @@ export const Visitors: React.FC = () => {
                       </td>
 
                       {/* 4. Visitor Name (Sticky Left with Drop-shadow) */}
-                      <td className={`${cellPadding} font-bold text-slate-900 sticky left-12 z-10 bg-white group-hover:bg-slate-50 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)] group-hover:text-crimson-800 transition`}>
+                      <td className={`${cellPadding} font-semibold text-zinc-900 sticky left-12 z-10 bg-white group-hover:bg-zinc-50 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.06)] group-hover:text-zinc-900 transition`}>
                         {v.visitor_name}
                       </td>
 
@@ -569,7 +569,7 @@ export const Visitors: React.FC = () => {
                         <button
                           onClick={(e) => handleOpenEdit(v, e)}
                           title="सम्पादन गर्नुहोस् (Edit Record)"
-                          className="p-1.5 text-slate-600 hover:text-crimson-800 hover:bg-slate-100 rounded-md transition"
+                          className="p-1.5 text-zinc-500 hover:text-zinc-900 hover:bg-zinc-100 rounded transition"
                         >
                           <Edit3 className="w-3.5 h-3.5" />
                         </button>
@@ -598,21 +598,21 @@ export const Visitors: React.FC = () => {
       {/* Citizen Record Sheet Modal (Full 14-Column Slip) */}
       {selectedVisitor && (
         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in duration-200">
-          <div className="bg-white rounded-2xl shadow-2xl border border-slate-300 w-full max-w-2xl overflow-hidden animate-in zoom-in-95 duration-200">
+          <div className="bg-white rounded-lg shadow-xl border border-zinc-200 w-full max-w-2xl overflow-hidden animate-in zoom-in-95 duration-200">
             {/* Header */}
-            <div className="px-6 py-4 bg-gradient-to-r from-crimson-950 via-crimson-900 to-crimson-950 text-white flex items-center justify-between">
+            <div className="px-6 py-4 bg-white border-b border-zinc-200 text-zinc-900 flex items-center justify-between">
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="bg-white/20 text-white text-[11px] font-mono font-bold px-2 py-0.5 rounded">
+                  <span className="bg-zinc-100 text-zinc-700 text-[11px] font-mono font-medium px-2 py-0.5 rounded border border-zinc-200">
                     क्र.सं. {toNepaliDigits(selectedVisitor.sn)}
                   </span>
-                  <h3 className="text-base font-bold">नागरिक दर्ता विवरण पत्र (14-Column Ledger Sheet)</h3>
+                  <h3 className="text-sm font-semibold text-zinc-900">नागरिक दर्ता विवरण पत्र (14-Column Ledger Sheet)</h3>
                 </div>
-                <p className="text-xs text-crimson-200 mt-0.5">नेपाल प्रहरी | नागरिक सहायता तथा सेवाग्राही अभिलेख</p>
+                <p className="text-xs text-zinc-500 mt-0.5">नेपाल प्रहरी | नागरिक सहायता तथा सेवाग्राही अभिलेख</p>
               </div>
               <button 
                 onClick={() => setSelectedVisitor(null)}
-                className="p-1 rounded-lg text-crimson-200 hover:text-white hover:bg-white/10 transition"
+                className="p-1 rounded text-zinc-400 hover:text-zinc-700 transition"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -754,33 +754,33 @@ export const Visitors: React.FC = () => {
       {/* Edit Record Modal */}
       {editingVisitor && (
         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in duration-200">
-          <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg overflow-hidden animate-in zoom-in-95 duration-200">
-            <div className="px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between">
+          <div className="bg-white rounded-lg shadow-xl border border-zinc-200 w-full max-w-lg overflow-hidden animate-in zoom-in-95 duration-200">
+            <div className="px-5 py-3.5 bg-white border-b border-zinc-200 text-zinc-900 flex items-center justify-between">
               <div>
-                <h3 className="text-sm font-bold">
+                <h3 className="text-sm font-semibold text-zinc-900">
                   दर्ता क्र.सं. {toNepaliDigits(editingVisitor.sn)} अद्यावधिक
                 </h3>
-                <p className="text-[11px] text-slate-300">
+                <p className="text-[11px] text-zinc-500">
                   {editingVisitor.visitor_name} ({editingVisitor.concerned_department})
                 </p>
               </div>
               <button 
                 onClick={() => setEditingVisitor(null)}
-                className="text-slate-400 hover:text-white"
+                className="text-zinc-400 hover:text-zinc-700 p-1"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" />
               </button>
             </div>
 
             <form onSubmit={handleSaveEdit} className="p-5 space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="block text-xs font-medium text-zinc-700 mb-1">
                   १०. काम भए/नभएको (Work Status)
                 </label>
                 <select
                   value={editFormData.work_status}
                   onChange={(e) => setEditFormData({ ...editFormData, work_status: e.target.value })}
-                  className="w-full text-xs border border-slate-300 rounded-lg p-2 focus:ring-1 focus:ring-crimson-800 outline-none bg-white font-medium"
+                  className="w-full text-xs border border-zinc-200 rounded p-2 focus:border-zinc-400 outline-none bg-white font-medium text-zinc-900"
                 >
                   <option value="काम भएको">काम भएको (Completed)</option>
                   <option value="काम नभएको">काम नभएको (Not Completed / Delayed)</option>
@@ -789,7 +789,7 @@ export const Visitors: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="block text-xs font-medium text-zinc-700 mb-1">
                   ११. काम नहुनको कारण (Reason if Delayed/Pending)
                 </label>
                 <textarea
@@ -797,12 +797,12 @@ export const Visitors: React.FC = () => {
                   value={editFormData.delay_reason}
                   onChange={(e) => setEditFormData({ ...editFormData, delay_reason: e.target.value })}
                   placeholder="कागजात अपुग वा कारण..."
-                  className="w-full text-xs border border-slate-300 rounded-lg p-2 focus:ring-1 focus:ring-crimson-800 outline-none"
+                  className="w-full text-xs border border-zinc-200 rounded p-2 focus:border-zinc-400 outline-none text-zinc-900"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="block text-xs font-medium text-zinc-700 mb-1">
                   १२. पुनः आउने मिति (Next Follow-up Date BS)
                 </label>
                 <input
@@ -810,12 +810,12 @@ export const Visitors: React.FC = () => {
                   value={editFormData.follow_up_date_bs}
                   onChange={(e) => setEditFormData({ ...editFormData, follow_up_date_bs: e.target.value })}
                   placeholder="२०८१।०६।०२"
-                  className="w-full text-xs border border-slate-300 rounded-lg p-2 focus:ring-1 focus:ring-crimson-800 outline-none font-mono"
+                  className="w-full text-xs border border-zinc-200 rounded p-2 focus:border-zinc-400 outline-none font-mono text-zinc-900"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="block text-xs font-medium text-zinc-700 mb-1">
                   १३. FOLLOW UP प्रगति / समाधान (Follow-up Progress)
                 </label>
                 <textarea
@@ -823,46 +823,46 @@ export const Visitors: React.FC = () => {
                   value={editFormData.follow_up_progress}
                   onChange={(e) => setEditFormData({ ...editFormData, follow_up_progress: e.target.value })}
                   placeholder="सम्पादित काम, सहमति वा समाधान विवरण..."
-                  className="w-full text-xs border border-slate-300 rounded-lg p-2 focus:ring-1 focus:ring-crimson-800 outline-none"
+                  className="w-full text-xs border border-zinc-200 rounded p-2 focus:border-zinc-400 outline-none text-zinc-900"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  <label className="block text-xs font-medium text-zinc-700 mb-1">
                     ९. सम्बन्धित शाखा
                   </label>
                   <input
                     type="text"
                     value={editFormData.concerned_department}
                     onChange={(e) => setEditFormData({ ...editFormData, concerned_department: e.target.value })}
-                    className="w-full text-xs border border-slate-300 rounded-lg p-2 focus:ring-1 focus:ring-crimson-800 outline-none"
+                    className="w-full text-xs border border-zinc-200 rounded p-2 focus:border-zinc-400 outline-none text-zinc-900"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  <label className="block text-xs font-medium text-zinc-700 mb-1">
                     १४. कै. (Remarks)
                   </label>
                   <input
                     type="text"
                     value={editFormData.remarks}
                     onChange={(e) => setEditFormData({ ...editFormData, remarks: e.target.value })}
-                    className="w-full text-xs border border-slate-300 rounded-lg p-2 focus:ring-1 focus:ring-crimson-800 outline-none"
+                    className="w-full text-xs border border-zinc-200 rounded p-2 focus:border-zinc-400 outline-none text-zinc-900"
                   />
                 </div>
               </div>
 
-              <div className="pt-2 flex items-center justify-end gap-2 border-t border-slate-200">
+              <div className="pt-2 flex items-center justify-end gap-2 border-t border-zinc-100">
                 <button
                   type="button"
                   onClick={() => setEditingVisitor(null)}
-                  className="px-3.5 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition"
+                  className="px-3.5 py-1.5 rounded border border-zinc-200 text-xs font-medium text-zinc-700 hover:bg-zinc-50 transition"
                 >
                   रद्द गर्नुहोस्
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-1.5 rounded-lg bg-crimson-800 hover:bg-crimson-900 text-white text-xs font-bold shadow-sm transition"
+                  className="px-4 py-1.5 rounded bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium transition"
                 >
                   सुरक्षित गर्नुहोस् (Save)
                 </button>

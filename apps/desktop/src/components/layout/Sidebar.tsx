@@ -35,14 +35,11 @@ export interface NavItem {
   label: string;
   labelNe: string;
   icon: any;
-  badge?: string;
-  badgeColor?: string;
-  dot?: boolean;
+  count?: number;
 }
 
 export interface NavGroup {
   label: string;
-  sublabel: string;
   items: NavItem[];
 }
 
@@ -65,8 +62,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   const navGroups: NavGroup[] = [
     {
-      label: 'WORKING SECTION',
-      sublabel: 'Central Administration Desk',
+      label: 'दैनिक कार्य (Core)',
       items: [
         {
           id: 'dashboard',
@@ -77,80 +73,72 @@ export const Sidebar: React.FC<SidebarProps> = ({
         {
           id: 'visitors',
           label: 'Visitors Register',
-          labelNe: 'नागरिक दर्ता पुस्तिका',
+          labelNe: 'दर्ता पुस्तिका (१४ स्तम्भ)',
           icon: BookOpen,
-          badge: '14 COLS',
-          badgeColor: 'bg-crimson-800 text-white'
         },
         {
           id: 'new_entry',
-          label: 'New Register Entry',
+          label: 'New Entry',
           labelNe: 'नयाँ दर्ता',
           icon: UserPlus,
-          badge: 'NEW',
-          badgeColor: 'bg-rose-500 text-white'
         },
         {
           id: 'pending_delays',
-          label: 'Pending & Follow-ups',
+          label: 'Pending & Delays',
           labelNe: 'बाँकी तथा फलो-अप',
           icon: ClockAlert,
-          badge: pendingCount > 0 ? String(pendingCount) : undefined,
-          badgeColor: 'bg-amber-500 text-white'
+          count: pendingCount > 0 ? pendingCount : undefined
         },
       ]
     },
     {
-      label: 'INTELLIGENCE & CASES',
-      sublabel: 'Semantic Matching',
+      label: 'अनुसन्धान र उजुरी (Cases)',
       items: [
         {
           id: 'ai_intelligence',
-          label: 'AI Semantic Intelligence',
-          labelNe: 'ए.आई. सिफारिस',
+          label: 'AI Precedents',
+          labelNe: 'नजिर विश्लेषण',
           icon: Sparkles,
-          dot: true
         },
         {
           id: 'requests',
-          label: 'Case Complaints & Requests',
-          labelNe: 'उजुरी / निवेदनहरू',
+          label: 'Case Files',
+          labelNe: 'उजुरी निवेदनहरू',
           icon: FileText
         }
       ]
     },
     {
-      label: 'ORGANIZATION & AUDIT',
-      sublabel: 'Roster & Security Trail',
+      label: 'संगठन र अडिट (System)',
       items: [
         {
           id: 'departments',
-          label: 'Departments & Officers',
-          labelNe: 'प्रहरी शाखाहरू',
+          label: 'Departments',
+          labelNe: 'शाखाहरू',
           icon: Building2
         },
         {
           id: 'officers',
-          label: 'Officer Directory',
-          labelNe: 'प्रहरी अधिकृत रोष्टर',
+          label: 'Officer Roster',
+          labelNe: 'अधिकृत रोष्टर',
           icon: Users
         },
         {
           id: 'reports',
-          label: 'Administrative Reports',
-          labelNe: 'प्रशासनिक प्रतिवेदन',
+          label: 'Reports',
+          labelNe: 'प्रतिवेदन',
           icon: BarChart3
         },
         {
           id: 'audit_logs',
-          label: 'Audit Logs',
-          labelNe: 'सुरक्षित अडिट लग',
+          label: 'Audit Trail',
+          labelNe: 'अडिट लग',
           icon: ShieldAlert
         },
         {
           id: 'settings',
-          label: 'Desktop Settings',
-          labelNe: 'डेस्कटप सेटिङ्स',
+          label: 'Settings',
+          labelNe: 'सेटिङ्स',
           icon: Settings
         }
       ]
@@ -160,35 +148,23 @@ export const Sidebar: React.FC<SidebarProps> = ({
   return (
     <aside 
       className={`${
-        isCollapsed ? 'w-18' : 'w-64'
-      } bg-slate-900 text-slate-300 flex flex-col justify-between shrink-0 select-none border-r border-slate-800 transition-all duration-300 ease-in-out relative z-20`}
+        isCollapsed ? 'w-16' : 'w-56'
+      } bg-white text-zinc-700 flex flex-col justify-between shrink-0 select-none border-r border-zinc-200 transition-all duration-200 ease-in-out relative z-20`}
     >
-      {/* Collapse/Expand Toggle Button on Sidebar Border */}
-      <button
-        onClick={onToggleCollapse}
-        title={isCollapsed ? 'Expand Sidebar (Ctrl+B)' : 'Collapse Sidebar (Ctrl+B)'}
-        className="absolute -right-3 top-16 bg-slate-800 hover:bg-crimson-800 text-slate-300 hover:text-white p-1 rounded-full border border-slate-700 shadow-md transition z-30"
-      >
-        {isCollapsed ? <ChevronRight className="w-3.5 h-3.5" /> : <ChevronLeft className="w-3.5 h-3.5" />}
-      </button>
-
       <div className="overflow-y-auto py-3 scrollbar-none">
         {navGroups.map((group, gIdx) => (
           <div key={gIdx} className="mb-4">
             {!isCollapsed ? (
-              <div className="px-4 py-1">
-                <p className="text-[10px] font-bold text-slate-400 tracking-wider">
+              <div className="px-3.5 py-1">
+                <p className="text-[10px] font-semibold text-zinc-600 uppercase tracking-wider">
                   {group.label}
-                </p>
-                <p className="text-[11px] text-slate-500 truncate">
-                  {group.sublabel}
                 </p>
               </div>
             ) : (
-              <div className="h-px bg-slate-800 my-2 mx-3" />
+              <div className="h-px bg-zinc-100 my-2 mx-3" />
             )}
 
-            <div className={`mt-1 space-y-0.5 ${isCollapsed ? 'px-2' : 'px-2'}`}>
+            <div className="mt-0.5 space-y-0.5 px-2">
               {group.items.map((item) => {
                 const active = currentTab === item.id;
                 const Icon = item.icon;
@@ -198,43 +174,33 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     onClick={() => onSelectTab(item.id)}
                     title={isCollapsed ? `${item.label} (${item.labelNe})` : undefined}
                     className={`w-full flex items-center ${
-                      isCollapsed ? 'justify-center p-2.5' : 'justify-between px-3 py-2'
-                    } rounded-lg text-xs font-medium transition group relative ${
+                      isCollapsed ? 'justify-center py-2' : 'justify-between px-2.5 py-1.5'
+                    } rounded-md text-xs transition duration-150 group relative ${
                       active
-                        ? 'bg-crimson-800 text-white shadow-sm'
-                        : 'text-slate-300 hover:bg-slate-800 hover:text-white'
+                        ? 'bg-zinc-900 text-white font-medium shadow-xs'
+                        : 'text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100'
                     }`}
                   >
                     <div className="flex items-center gap-2.5 truncate">
-                      <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-white' : 'text-slate-400 group-hover:text-slate-200'}`} />
+                      <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-white' : 'text-zinc-500 group-hover:text-zinc-800'}`} />
                       {!isCollapsed && <span className="truncate">{item.label}</span>}
                     </div>
 
-                    {!isCollapsed && (
-                      <div className="flex items-center gap-1.5 shrink-0">
-                        {item.badge && (
-                          <span className={`text-[10px] px-1.5 py-0.5 rounded font-bold uppercase tracking-tight ${item.badgeColor}`}>
-                            {item.badge}
-                          </span>
-                        )}
-                        {item.dot && (
-                          <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
-                        )}
-                      </div>
+                    {!isCollapsed && item.count !== undefined && (
+                      <span className={`text-[10px] px-1.5 py-0.2 rounded font-mono font-semibold ${
+                        active ? 'bg-zinc-700 text-white' : 'bg-rose-50 text-rose-700 border border-rose-200'
+                      }`}>
+                        {item.count}
+                      </span>
                     )}
 
-                    {/* Collapsed mode floating indicator dot */}
-                    {isCollapsed && item.dot && (
-                      <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
-                    )}
-
-                    {/* Floating Tooltip in Collapsed Mode */}
+                    {/* Tooltip in collapsed mode */}
                     {isCollapsed && (
-                      <div className="hidden group-hover:flex absolute left-full ml-2 z-50 bg-slate-900 text-white text-xs font-semibold px-2.5 py-1.5 rounded-md shadow-xl border border-slate-700 whitespace-nowrap items-center gap-2">
+                      <div className="hidden group-hover:flex absolute left-full ml-2 z-50 bg-zinc-900 text-white text-xs font-medium px-2 py-1 rounded shadow-lg whitespace-nowrap items-center gap-1.5">
                         <span>{item.label}</span>
-                        {item.badge && (
-                          <span className={`text-[9px] px-1.5 py-0.2 rounded font-bold ${item.badgeColor}`}>
-                            {item.badge}
+                        {item.count !== undefined && (
+                          <span className="text-[10px] bg-zinc-700 px-1 rounded text-zinc-300">
+                            {item.count}
                           </span>
                         )}
                       </div>
@@ -247,33 +213,33 @@ export const Sidebar: React.FC<SidebarProps> = ({
         ))}
       </div>
 
-      {/* Footer Info & Logout */}
-      <div className={`p-3 border-t border-slate-800 bg-slate-950/60 ${isCollapsed ? 'text-center' : ''}`}>
+      {/* Footer User Info & Logout */}
+      <div className="p-2 border-t border-zinc-100 bg-zinc-50">
         {!isCollapsed ? (
-          <div className="flex items-center justify-between">
-            <div className="truncate pr-2">
-              <div className="text-[11px] font-semibold text-slate-300 truncate">
-                Nagarik Sahayata v2.0
+          <div className="flex items-center justify-between px-1.5 py-1">
+            <div className="truncate pr-1">
+              <div className="text-[11px] font-medium text-zinc-800 truncate">
+                Nagarik360 v2.0
               </div>
-              <div className="text-[10px] text-slate-400 truncate">
+              <div className="text-[10px] text-zinc-600 truncate">
                 {user?.department_name || 'Police Head Office'}
               </div>
             </div>
             <button
               onClick={logout}
               title="Log Out"
-              className="p-1.5 text-slate-400 hover:text-rose-400 hover:bg-slate-800 rounded transition shrink-0"
+              className="p-1 text-zinc-600 hover:text-zinc-900 hover:bg-zinc-200 rounded transition shrink-0"
             >
-              <LogOut className="w-4 h-4" />
+              <LogOut className="w-3.5 h-3.5" />
             </button>
           </div>
         ) : (
           <button
             onClick={logout}
             title="Log Out"
-            className="p-2 text-slate-400 hover:text-rose-400 hover:bg-slate-800 rounded-lg transition mx-auto block"
+            className="p-1.5 text-zinc-600 hover:text-zinc-900 hover:bg-zinc-200 rounded transition mx-auto block"
           >
-            <LogOut className="w-4 h-4" />
+            <LogOut className="w-3.5 h-3.5" />
           </button>
         )}
       </div>
