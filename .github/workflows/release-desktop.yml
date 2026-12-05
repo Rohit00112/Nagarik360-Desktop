@@ -48,7 +48,7 @@ jobs:
           cache-dependency-path: apps/desktop/package-lock.json
 
       - name: Install Rust toolchain
-        uses: dtolnay/rust-toolchain@b3be2e2ffdcfa6bd0bb4a8d96aaeb229058d82a9 # stable
+        uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
         with:
           targets: ${{ matrix.rust_target }}
 
@@ -73,7 +73,7 @@ jobs:
         run: npm ci
 
       - name: Build Tauri native installer bundles
-        uses: tauri-apps/tauri-action@3c72bc09c6ee3d0aa0a0cd6ceabfdab6b21a5ed6 # v0.5.18
+        uses: tauri-apps/tauri-action@1deb371b0cd8bd54025b384f1cd735e725c4060f # v1.0.0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
@@ -89,4 +89,6 @@ jobs:
           releaseBody: 'Automated macOS (.dmg) and Windows (.msi / .exe) desktop installers with embedded local database and cloud backup sync.'
           releaseDraft: true
           prerelease: false
+          uploadPlainBinary: true
+          uploadWorkflowArtifacts: true
           args: ${{ matrix.args }}
