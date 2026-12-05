@@ -1,78 +1,38 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
-import { User, UserRole } from '../lib/types';
-import { getBaseApiUrl } from '../lib/api';
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
+import { User, PermissionMap } from '../lib/types';
+import { getBaseApiUrl, getIpcHeaders } from '../lib/api';
+
+const IDLE_TIMEOUT_MS = 15 * 60 * 1000; // 15-minute unattended police desk auto-lock
 
 interface AuthContextType {
   user: User | null;
   token: string | null;
   isAuthenticated: boolean;
   isLoading: boolean;
+  authError: string | null;
+  clearAuthError: () => void;
   login: (username: string, password: string) => Promise<boolean>;
   logout: () => void;
-  switchRole: (role: UserRole) => void;
+  updateSession: (newToken: string, updatedUser: User) => void;
+  hasPermission: (key: string) => boolean;
   canManageUsers: boolean;
   canRegisterVisitors: boolean;
   canAssignRequests: boolean;
   canUpdateAnyRequest: boolean;
 }
 
-const DEFAULT_USERS: Record<UserRole, User> = {
-  super_admin: {
-    id: "usr-admin",
-    username: "admin",
-    email: "admin@police.gov.np",
-    full_name_en: "Santosh Neupane",
-    full_name_ne: "सन्तोष न्यौपाने",
-    rank_designation: "प्रमुख प्रशासकीय अधिकृत",
-    role: "super_admin",
-    badge_number: "POL-ADM-001",
-    department_name: "प्रशासन शाखा"
-  },
-  reception_staff: {
-    id: "usr-reception",
-    username: "reception",
-    email: "reception@police.gov.np",
-    full_name_en: "Sunita Shrestha",
-    full_name_ne: "सुनिता श्रेष्ठ",
-    rank_designation: "सहायक निरीक्षक / नागरिक सहायता",
-    role: "reception_staff",
-    badge_number: "POL-REC-002",
-    department_name: "नागरिक सहायता कक्ष"
-  },
-  department_head: {
-    id: "usr-head",
-    username: "lekhadhikari",
-    email: "lekha@police.gov.np",
-    full_name_en: "Rajendra Sharma",
-    full_name_ne: "राजेन्द्र शर्मा",
-    rank_designation: "लेखा अधिकृत",
-    role: "department_head",
-    badge_number: "POL-ACT-003",
-    department_name: "लेखा शाखा"
-  },
-  department_officer: {
-    id: "usr-officer",
-    username: "dsp_ram",
-    email: "ram@police.gov.np",
-    full_name_en: "Ram Prasad Parajuli",
-    full_name_ne: "राम प्रसाद पराजुली",
-    rank_designation: "प्रहरी नायव उपरीक्षक (प्र.ना.उ.)",
-    role: "department_officer",
-    badge_number: "POL-DSP-004",
-    department_name: "अनुसन्धान तथा अपराध नियन्त्रण शाखा"
-  },
-  auditor: {
-    id: "usr-auditor",
-    username: "auditor",
-    email: "audit@police.gov.np",
-    full_name_en: "Nripesh Silwal",
-    full_name_ne: "नृपेश सिलवाल",
-    rank_designation: "आन्तरिक लेखापरीक्षक",
-    role: "auditor",
-    badge_number: "POL-AUD-005",
-    department_name: "निरीक्षण तथा अडिट शाखा"
+function decodeJwtClaims(token: string): { sub?: string; role?: string; exp?: number } | null {
+  try {
+    const parts = token.split('.');
+    if (parts.length !== 3) return null;
+    const b64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+    const padded = b64 + '='.repeat((4 - (b64.length % 4)) % 4);
+    const json = atob(padded);
+    return JSON.parse(json);
+  } catch {
+    return null;
   }
-};
+}
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
@@ -80,100 +40,227 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [user, setUser] = useState<User | null>(null);
   const [token, setToken] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [authError, setAuthError] = useState<string | null>(null);
+  const lastActivityRef = useRef<number>(Date.now());
 
-  useEffect(() => {
-    const savedToken = localStorage.getItem('nagarik360_token');
-    const savedUser = localStorage.getItem('nagarik360_user');
-    if (savedToken && savedUser) {
-      try {
-        setToken(savedToken);
-        setUser(JSON.parse(savedUser));
-      } catch {
-        localStorage.removeItem('nagarik360_user');
-      }
-    } else {
-      // Default to Super Admin for immediate desktop preview
-      const defaultUser = DEFAULT_USERS.super_admin;
-      setUser(defaultUser);
-      setToken("demo_token_admin_shift");
-      localStorage.setItem('nagarik360_user', JSON.stringify(defaultUser));
-      localStorage.setItem('nagarik360_token', "demo_token_admin_shift");
-    }
-    setIsLoading(false);
+  const clearAuthError = () => setAuthError(null);
+
+  const updateSession = useCallback((newToken: string, updatedUser: User) => {
+    setToken(newToken);
+    setUser(updatedUser);
+    localStorage.setItem('nagarik360_token', newToken);
+    localStorage.setItem('nagarik360_user', JSON.stringify(updatedUser));
+    lastActivityRef.current = Date.now();
   }, []);
 
+  const logoutWithReason = useCallback((reasonMessage?: string) => {
+    const activeToken = localStorage.getItem('nagarik360_token');
+    if (activeToken) {
+      fetch(`${getBaseApiUrl()}/api/v1/auth/logout`, {
+        method: 'POST',
+        headers: {
+          ...getIpcHeaders(),
+          Authorization: `Bearer ${activeToken}`,
+        },
+        signal: AbortSignal.timeout(2500),
+      }).catch(() => {});
+    }
+    localStorage.removeItem('nagarik360_token');
+    localStorage.removeItem('nagarik360_user');
+    setToken(null);
+    setUser(null);
+    setAuthError(typeof reasonMessage === 'string' ? reasonMessage : null);
+  }, []);
+
+  const logout = useCallback(() => {
+    logoutWithReason();
+  }, [logoutWithReason]);
+
+  useEffect(() => {
+    const onUnauthorized = () => {
+      localStorage.removeItem('nagarik360_token');
+      localStorage.removeItem('nagarik360_user');
+      setToken(null);
+      setUser(null);
+      setAuthError('सत्रको म्याद समाप्त भयो। कृपया पुनः लगइन गर्नुहोस्। (Session expired, please sign in again.)');
+    };
+    window.addEventListener('nagarik360:unauthorized', onUnauthorized);
+    return () => window.removeEventListener('nagarik360:unauthorized', onUnauthorized);
+  }, []);
+
+  // Workstation 15-minute inactivity auto-lock
+  useEffect(() => {
+    if (!user) return;
+    lastActivityRef.current = Date.now();
+
+    const bumpActivity = () => {
+      lastActivityRef.current = Date.now();
+    };
+    const events: Array<keyof WindowEventMap> = ['mousemove', 'mousedown', 'keydown', 'touchstart', 'scroll'];
+    events.forEach((ev) => window.addEventListener(ev, bumpActivity, { passive: true }));
+
+    const timer = window.setInterval(() => {
+      if (Date.now() - lastActivityRef.current >= IDLE_TIMEOUT_MS) {
+        logoutWithReason(
+          'निष्क्रियताका कारण कार्यकक्ष सुरक्षित रूपमा लक गरियो। कृपया पुनः लगइन गर्नुहोस्। (Workstation auto-locked due to inactivity.)'
+        );
+      }
+    }, 15000);
+
+    return () => {
+      events.forEach((ev) => window.removeEventListener(ev, bumpActivity));
+      window.clearInterval(timer);
+    };
+  }, [user, logoutWithReason]);
+
+  useEffect(() => {
+    const init = async () => {
+      const savedToken = localStorage.getItem('nagarik360_token');
+      const savedUser = localStorage.getItem('nagarik360_user');
+
+      if (
+        savedToken === 'demo_token_admin_shift' ||
+        (savedToken && savedToken.startsWith('mock_token_'))
+      ) {
+        localStorage.removeItem('nagarik360_token');
+        localStorage.removeItem('nagarik360_user');
+        setUser(null);
+        setToken(null);
+        setIsLoading(false);
+        return;
+      }
+
+      if (savedToken && savedUser) {
+        const claims = decodeJwtClaims(savedToken);
+        const nowSec = Math.floor(Date.now() / 1000);
+        if (!claims || !claims.exp || claims.exp <= nowSec) {
+          localStorage.removeItem('nagarik360_token');
+          localStorage.removeItem('nagarik360_user');
+          setToken(null);
+          setUser(null);
+          setIsLoading(false);
+          return;
+        }
+
+        try {
+          const parsed: User = JSON.parse(savedUser);
+          // Reject tampered localStorage user records that disagree with JWT claims
+          if (parsed.id !== claims.sub || parsed.role !== claims.role) {
+            localStorage.removeItem('nagarik360_token');
+            localStorage.removeItem('nagarik360_user');
+            setToken(null);
+            setUser(null);
+            setIsLoading(false);
+            return;
+          }
+
+          const meRes = await fetch(`${getBaseApiUrl()}/api/v1/auth/me`, {
+            headers: {
+              ...getIpcHeaders(),
+              Authorization: `Bearer ${savedToken}`,
+            },
+            signal: AbortSignal.timeout(3000),
+          }).catch(() => null);
+
+          if (meRes && meRes.ok) {
+            const liveUser = await meRes.json();
+            updateSession(savedToken, liveUser);
+          } else if (meRes && (meRes.status === 401 || meRes.status === 403)) {
+            localStorage.removeItem('nagarik360_token');
+            localStorage.removeItem('nagarik360_user');
+            setToken(null);
+            setUser(null);
+          } else {
+            setToken(savedToken);
+            setUser(parsed);
+          }
+        } catch {
+          localStorage.removeItem('nagarik360_token');
+          localStorage.removeItem('nagarik360_user');
+          setToken(null);
+          setUser(null);
+        }
+      }
+
+      setIsLoading(false);
+    };
+    init();
+  }, [updateSession]);
+
   const login = async (username: string, password: string): Promise<boolean> => {
+    setAuthError(null);
+    const trimmedUser = username.trim();
+    if (!trimmedUser || !password) {
+      setAuthError('कृपया प्रयोगकर्ता नाम र पासवर्ड दुवै प्रविष्ट गर्नुहोस्। (Username and password required)');
+      return false;
+    }
+
     setIsLoading(true);
     try {
       const res = await fetch(`${getBaseApiUrl()}/api/v1/auth/login`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username, password }),
-        signal: AbortSignal.timeout(4000)
+        headers: {
+          'Content-Type': 'application/json',
+          ...getIpcHeaders(),
+        },
+        body: JSON.stringify({ username: trimmedUser, password }),
+        signal: AbortSignal.timeout(5000),
       });
 
       if (res.ok) {
         const data = await res.json();
-        setToken(data.access_token);
-        setUser(data.user);
-        localStorage.setItem('nagarik360_token', data.access_token);
-        localStorage.setItem('nagarik360_user', JSON.stringify(data.user));
+        updateSession(data.access_token, data.user);
         setIsLoading(false);
         return true;
       }
-    } catch (e) {
-      console.warn("Backend auth failed, checking demo credentials:", e);
+
+      const errData = await res.json().catch(() => ({}));
+      setAuthError(
+        errData.detail || 'गलत प्रयोगकर्ता नाम वा पासवर्ड (Invalid username or password)'
+      );
+      setIsLoading(false);
+      return false;
+    } catch {
+      setAuthError(
+        'केन्द्रीय सर्भरसँग जडान हुन सकेन। कृपया केही क्षणमा पुनः प्रयास गर्नुहोस्। (Unable to connect to the server. Please try again.)'
+      );
+      setIsLoading(false);
+      return false;
     }
-
-    // Demo fallback for offline/test login
-    let matchedUser: User | null = null;
-    if (username === 'admin') matchedUser = DEFAULT_USERS.super_admin;
-    else if (username === 'reception') matchedUser = DEFAULT_USERS.reception_staff;
-    else if (username === 'lekhadhikari') matchedUser = DEFAULT_USERS.department_head;
-    else if (username === 'dsp_ram') matchedUser = DEFAULT_USERS.department_officer;
-    else matchedUser = DEFAULT_USERS.super_admin;
-
-    setUser(matchedUser);
-    const mockToken = `mock_token_${matchedUser.role}`;
-    setToken(mockToken);
-    localStorage.setItem('nagarik360_token', mockToken);
-    localStorage.setItem('nagarik360_user', JSON.stringify(matchedUser));
-    setIsLoading(false);
-    return true;
   };
 
-  const logout = () => {
-    setUser(null);
-    setToken(null);
-    localStorage.removeItem('nagarik360_token');
-    localStorage.removeItem('nagarik360_user');
+  const hasPermission = (key: string): boolean => {
+    if (!user) return false;
+    if (user.role === 'super_admin') return true;
+    const perms: PermissionMap = user.permissions || {};
+    return Boolean(perms[key]);
   };
 
-  const switchRole = (role: UserRole) => {
-    const newUser = DEFAULT_USERS[role] || DEFAULT_USERS.super_admin;
-    setUser(newUser);
-    localStorage.setItem('nagarik360_user', JSON.stringify(newUser));
-  };
-
-  const canManageUsers = user?.role === 'super_admin';
-  const canRegisterVisitors = user?.role === 'super_admin' || user?.role === 'reception_staff';
-  const canAssignRequests = user?.role === 'super_admin' || user?.role === 'department_head';
-  const canUpdateAnyRequest = user?.role === 'super_admin';
+  const canManageUsers = hasPermission('can_manage_users');
+  const canRegisterVisitors = hasPermission('can_register_visitor');
+  const canAssignRequests =
+    user?.role === 'super_admin' || user?.role === 'office_chief' || user?.role === 'department_head';
+  const canUpdateAnyRequest = user?.role === 'super_admin' || user?.role === 'office_chief';
 
   return (
-    <AuthContext.Provider value={{
-      user,
-      token,
-      isAuthenticated: !!user,
-      isLoading,
-      login,
-      logout,
-      switchRole,
-      canManageUsers,
-      canRegisterVisitors,
-      canAssignRequests,
-      canUpdateAnyRequest
-    }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        token,
+        isAuthenticated: !!user,
+        isLoading,
+        authError,
+        clearAuthError,
+        login,
+        logout,
+        updateSession,
+        hasPermission,
+        canManageUsers,
+        canRegisterVisitors,
+        canAssignRequests,
+        canUpdateAnyRequest,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );

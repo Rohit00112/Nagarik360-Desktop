@@ -1,163 +1,255 @@
 import React, { useState, useEffect } from 'react';
 import { Printer, RefreshCw } from 'lucide-react';
-import { fetchVisitors, fetchReportSummary, ReportSummary } from '../lib/api';
-import { VisitorEntry } from '../lib/types';
+import { fetchReportSummary, fetchOffices, ReportSummary } from '../lib/api';
+import { Office } from '../lib/types';
 import { useLanguage } from '../context/LanguageContext';
 
 export const Reports: React.FC = () => {
   const { language, t, formatNum } = useLanguage();
-  const [visitors, setVisitors] = useState<VisitorEntry[]>([]);
   const [summary, setSummary] = useState<ReportSummary | null>(null);
+  const [offices, setOffices] = useState<Office[]>([]);
+  const [officeFilter, setOfficeFilter] = useState('all');
   const [loading, setLoading] = useState(true);
 
   const loadData = async () => {
     setLoading(true);
-    const [visData, sumData] = await Promise.all([
-      fetchVisitors(),
-      fetchReportSummary()
+    const [sumData, offData] = await Promise.all([
+      fetchReportSummary(officeFilter),
+      fetchOffices(),
     ]);
-    setVisitors(visData.records);
-    if (sumData) {
-      setSummary(sumData);
-    }
+    if (sumData) setSummary(sumData);
+    setOffices(offData.offices || []);
     setLoading(false);
   };
 
   useEffect(() => {
     loadData();
-  }, []);
+  }, [officeFilter]);
 
-  const total = summary ? summary.kpi.total_visitors : visitors.length;
-  const completed = summary ? summary.kpi.completed : visitors.filter(v => v.work_status === 'काम भएको').length;
-  const delayed = summary ? summary.kpi.delayed : visitors.filter(v => v.work_status === 'काम नभएको').length;
-  const inProgress = summary ? summary.kpi.in_progress : visitors.filter(v => v.work_status === 'प्रक्रियामा').length;
-  const resolutionRate = summary ? summary.kpi.resolution_rate : (total > 0 ? Math.round((completed / total) * 100) : 0);
-
-  const departments = summary?.department_breakdown?.filter(d => d.total_visitors > 0) || [
-    { name_ne: 'प्रशासन शाखा (प्र.अ.)', name_en: 'Administration Branch', total_visitors: 14, resolution_rate: 93.3 },
-    { name_ne: 'लेखा शाखा (लेखा अधिकृत)', name_en: 'Finance / Accounts Branch', total_visitors: 3, resolution_rate: 100.0 },
-  ];
+  const kpi = summary?.kpi;
+  const total = kpi?.total_visitors ?? 0;
+  const completed = kpi?.completed ?? 0;
+  const delayed = kpi?.delayed ?? 0;
+  const inProgress = kpi?.in_progress ?? 0;
+  const resolutionRate = kpi?.resolution_rate ?? 0;
+  const departments = (summary?.department_breakdown || []).filter((d) => d.total_visitors > 0);
+  const officeRows = summary?.office_breakdown || [];
+  const grievanceGists = summary?.grievance_summary?.by_gist || [];
 
   return (
     <div className="p-6 max-w-7xl mx-auto space-y-6 font-sans">
-      {/* Header */}
       <div className="pb-4 border-b border-zinc-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h1 className="text-lg font-semibold text-zinc-900 tracking-tight">
-            {language === 'ne' ? 'प्रशासनिक तथा कार्यसम्पादन प्रतिवेदन' : 'Administrative Performance Report'}
+          <h1 className="text-lg font-bold text-police-950 tracking-tight">
+            {language === 'ne' ? 'प्रशासनिक तथा औसत कार्यसम्पादन प्रतिवेदन' : 'Administrative Performance & Delay Analytics'}
           </h1>
-          <p className="text-xs text-zinc-500 mt-0.5">
-            {language === 'ne' 
-              ? 'नागरिक सहायता कक्षको कार्यसम्पादन, शाखागत कार्यबोझ र फछ्र्यौट दरको आधिकारिक समीक्षा' 
-              : 'Evaluation of citizen desk assistance, departmental allocation workload, and resolution rate'}
+          <p className="text-xs text-zinc-600 mt-0.5">
+            {language === 'ne'
+              ? 'सेवाग्राहीको काम सम्पन्न औसत समय, ढिलाइ दिन, नहुनुपर्ने काम र गुनासो जिस्टको वास्तविक तथ्याङ्क'
+              : 'Average resolution duration, delay days, service outcome breakdown, and grievance gist metrics'}
           </p>
         </div>
 
         <div className="flex items-center gap-2">
+          {offices.length > 1 && (
+            <select
+              aria-label={language === 'ne' ? 'कार्यालय छान्नुहोस्' : 'Filter by office'}
+              value={officeFilter}
+              onChange={(e) => setOfficeFilter(e.target.value)}
+              className="text-xs bg-police-50 border border-police-300 rounded px-2.5 py-1.5 font-semibold text-police-950"
+            >
+              <option value="all">{language === 'ne' ? 'सबै अनुगमन कार्यालय' : 'All Monitored Offices'}</option>
+              {offices.map((o) => (
+                <option key={o.id} value={o.id}>
+                  {language === 'ne' ? o.name_ne : o.name_en}
+                </option>
+              ))}
+            </select>
+          )}
           <button
+            type="button"
             onClick={() => window.print()}
-            className="flex items-center gap-1.5 bg-white hover:bg-zinc-50 text-zinc-700 border border-zinc-200 px-3 py-1.5 rounded text-xs font-medium transition"
+            className="flex items-center gap-1.5 bg-white hover:bg-zinc-50 text-zinc-700 border border-zinc-300 px-3 py-1.5 rounded text-xs font-medium transition"
           >
-            <Printer className="w-3.5 h-3.5 text-zinc-500" />
+            <Printer className="w-3.5 h-3.5 text-zinc-600" aria-hidden="true" />
             <span>{t('action_print')}</span>
           </button>
           <button
+            type="button"
             onClick={loadData}
-            title={t('action_refresh')}
-            className="p-1.5 text-zinc-600 hover:text-zinc-900 bg-white border border-zinc-200 rounded transition"
+            aria-label={t('action_refresh')}
+            className="p-1.5 text-zinc-700 hover:text-zinc-900 bg-white border border-zinc-300 rounded transition"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
           </button>
         </div>
       </div>
 
-      {/* Summary KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white p-4 rounded-lg border border-zinc-200">
-          <p className="text-xs font-medium text-zinc-500">{t('metric_total')}</p>
-          <h2 className="text-2xl font-bold text-zinc-900 mt-1">{formatNum(total)}</h2>
-          <p className="text-[11px] text-zinc-400 mt-1">{t('metric_total_desc')}</p>
-        </div>
-
-        <div className="bg-white p-4 rounded-lg border border-zinc-200">
-          <p className="text-xs font-medium text-emerald-700">{t('metric_completed')}</p>
-          <h2 className="text-2xl font-bold text-emerald-700 mt-1">{formatNum(completed)}</h2>
-          <p className="text-[11px] text-emerald-600/80 mt-1">
-            {language === 'ne' ? `फछ्र्यौट दर: ${formatNum(resolutionRate)}%` : `Resolution Rate: ${formatNum(resolutionRate)}%`}
+      {/* Primary KPI Row */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        <div className="bg-white p-4 rounded-lg border border-police-200">
+          <p className="text-xs font-semibold text-zinc-700">{t('metric_total')}</p>
+          <h2 className="text-2xl font-bold text-police-950 mt-1">{formatNum(total)}</h2>
+          <p className="text-[11px] text-zinc-600 mt-1">
+            {language === 'ne' ? `पुनः फलो-अप: ${formatNum(kpi?.repeat_visits ?? 0)}` : `Repeat visits: ${kpi?.repeat_visits ?? 0}`}
           </p>
         </div>
 
-        <div className="bg-white p-4 rounded-lg border border-zinc-200">
-          <p className="text-xs font-medium text-rose-700">{t('metric_delayed')}</p>
-          <h2 className="text-2xl font-bold text-rose-700 mt-1">{formatNum(delayed)}</h2>
-          <p className="text-[11px] text-rose-600/80 mt-1">{t('metric_delayed_desc')}</p>
+        <div className="bg-white p-4 rounded-lg border border-police-200">
+          <p className="text-xs font-semibold text-emerald-800">{t('metric_completed')}</p>
+          <h2 className="text-2xl font-bold text-emerald-800 mt-1">{formatNum(completed)}</h2>
+          <p className="text-[11px] text-emerald-700 mt-1">
+            {language === 'ne' ? `फछ्र्यौट दर: ${formatNum(resolutionRate)}%` : `Resolution Rate: ${resolutionRate}%`}
+          </p>
         </div>
 
-        <div className="bg-white p-4 rounded-lg border border-zinc-200">
-          <p className="text-xs font-medium text-amber-700">{t('tab_in_progress')}</p>
-          <h2 className="text-2xl font-bold text-amber-700 mt-1">{formatNum(inProgress)}</h2>
-          <p className="text-[11px] text-amber-600/80 mt-1">{language === 'ne' ? 'जाँचधीन तथा प्रक्रियामा' : 'Under active inquiry'}</p>
+        <div className="bg-white p-4 rounded-lg border border-police-200">
+          <p className="text-xs font-semibold text-rose-800">{language === 'ne' ? 'बाँकी / बन्द (काम नभएको)' : 'Pending / Ineligible'}</p>
+          <h2 className="text-2xl font-bold text-rose-800 mt-1">{formatNum(delayed)}</h2>
+          <p className="text-[11px] text-rose-700 mt-1">
+            {language === 'ne'
+              ? `नहुनुपर्ने बन्द: ${formatNum(kpi?.ineligible_closed ?? 0)} | बाँकी: ${formatNum(kpi?.legitimate_pending ?? 0)}`
+              : `Ineligible: ${kpi?.ineligible_closed ?? 0} | Pending: ${kpi?.legitimate_pending ?? 0}`}
+          </p>
+        </div>
+
+        <div className="bg-white p-4 rounded-lg border border-police-200">
+          <p className="text-xs font-semibold text-police-900">
+            {language === 'ne' ? 'औसत कार्य सम्पन्न समय' : 'Avg Resolution Time'}
+          </p>
+          <h2 className="text-2xl font-bold text-police-800 mt-1">
+            {formatNum(kpi?.average_resolution_days ?? 0)} {language === 'ne' ? 'दिन' : 'days'}
+          </h2>
+          <p className="text-[11px] text-zinc-600 mt-1">
+            {language === 'ne'
+              ? `औसत ढिलाइ: ${formatNum(kpi?.average_delay_days ?? 0)} दिन`
+              : `Avg delay: ${kpi?.average_delay_days ?? 0} days`}
+          </p>
+        </div>
+
+        <div className="bg-white p-4 rounded-lg border border-police-200">
+          <p className="text-xs font-semibold text-amber-800">{language === 'ne' ? 'प्रक्रियामा / गुनासो' : 'In Progress / Grievances'}</p>
+          <h2 className="text-2xl font-bold text-amber-800 mt-1">{formatNum(inProgress)}</h2>
+          <p className="text-[11px] text-zinc-600 mt-1">
+            {language === 'ne'
+              ? `गुनासो: ${formatNum(summary?.grievance_summary?.total ?? 0)} (खुला: ${formatNum(summary?.grievance_summary?.open ?? 0)})`
+              : `Grievances: ${summary?.grievance_summary?.total ?? 0} (Open: ${summary?.grievance_summary?.open ?? 0})`}
+          </p>
         </div>
       </div>
 
-      {/* Breakdown Panels */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Section Breakdown */}
-        <div className="bg-white p-5 rounded-lg border border-zinc-200 space-y-4">
-          <h2 className="text-xs font-semibold text-zinc-900 pb-2 border-b border-zinc-100">
-            {language === 'ne' ? 'शाखागत कार्यबोझ विश्लेषण (केन्द्रीय डाटाबेस अनुसार)' : 'Departmental Workload Distribution'}
+      {/* Multi-Office 3-Step Monitoring Breakdown */}
+      {officeRows.length > 1 && (
+        <div className="bg-white p-5 rounded-lg border border-police-200 space-y-3">
+          <h2 className="text-xs font-bold text-police-950 pb-2 border-b border-zinc-200">
+            {language === 'ne'
+              ? '३-स्टेप तालुक कार्यालयगत मनिटरिङ सारांश'
+              : '3-Step Supervising Office Monitoring Breakdown'}
           </h2>
-          <div className="space-y-3">
-            {departments.map((d) => {
-              const count = d.total_visitors || 0;
-              const pct = total > 0 ? Math.round((count / total) * 100) : 0;
-              return (
-                <div key={d.name_ne} className="space-y-1">
-                  <div className="flex justify-between text-xs">
-                    <span className="font-medium text-zinc-800">{language === 'ne' ? d.name_ne : d.name_en}</span>
-                    <span className="text-zinc-500">
-                      {language === 'ne' 
-                        ? `${formatNum(count)} दर्ता (${formatNum(pct)}%) • फछ्र्यौट: ${formatNum(d.resolution_rate)}%` 
-                        : `${formatNum(count)} entries (${formatNum(pct)}%) • Resolved: ${formatNum(d.resolution_rate)}%`}
-                    </span>
-                  </div>
-                  <div className="w-full bg-zinc-100 h-1.5 rounded-full overflow-hidden">
-                    <div className="bg-zinc-800 h-1.5 rounded-full" style={{ width: `${Math.max(5, pct)}%` }} />
-                  </div>
-                </div>
-              );
-            })}
+          <div className="overflow-x-auto">
+            <table className="w-full text-xs text-left border-collapse">
+              <thead className="bg-police-50 text-police-950 font-bold border-b border-police-200">
+                <tr>
+                  <th className="py-2 px-3">{language === 'ne' ? 'कार्यालय इकाई' : 'Office Unit'}</th>
+                  <th className="py-2 px-3 text-center">{language === 'ne' ? 'तह' : 'Level'}</th>
+                  <th className="py-2 px-3 text-center">{language === 'ne' ? 'कुल सेवाग्राही' : 'Total'}</th>
+                  <th className="py-2 px-3 text-center">{language === 'ne' ? 'सम्पन्न' : 'Completed'}</th>
+                  <th className="py-2 px-3 text-center">{language === 'ne' ? 'बाँकी/बन्द' : 'Pending/Closed'}</th>
+                  <th className="py-2 px-3 text-center">{language === 'ne' ? 'गुनासो' : 'Grievances'}</th>
+                  <th className="py-2 px-3 text-center">{language === 'ne' ? 'फछ्र्यौट दर' : 'Resolution %'}</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-zinc-100">
+                {officeRows.map((off) => (
+                  <tr key={off.id}>
+                    <td className="py-2 px-3 font-semibold text-zinc-900">
+                      {language === 'ne' ? off.name_ne : off.name_en}
+                    </td>
+                    <td className="py-2 px-3 text-center font-mono">{formatNum(off.hierarchy_level)}</td>
+                    <td className="py-2 px-3 text-center font-mono">{formatNum(off.total_visitors)}</td>
+                    <td className="py-2 px-3 text-center font-mono text-emerald-800">{formatNum(off.completed)}</td>
+                    <td className="py-2 px-3 text-center font-mono text-rose-800">{formatNum(off.delayed)}</td>
+                    <td className="py-2 px-3 text-center font-mono">{formatNum(off.grievances)}</td>
+                    <td className="py-2 px-3 text-center font-mono font-bold">{formatNum(off.resolution_rate)}%</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         </div>
+      )}
 
-        {/* Resolution Rate Card & Delay Analysis */}
-        <div className="bg-white p-5 rounded-lg border border-zinc-200 space-y-4">
-          <h2 className="text-xs font-semibold text-zinc-900 pb-2 border-b border-zinc-100">
-            {language === 'ne' ? 'कारण तथा कार्यसम्पादन विश्लेषण' : 'Delay Analysis & Service Performance'}
+      {/* Department & Grievance Breakdown */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="bg-white p-5 rounded-lg border border-police-200 space-y-4">
+          <h2 className="text-xs font-bold text-police-950 pb-2 border-b border-zinc-200">
+            {language === 'ne' ? 'शाखागत कार्यबोझ विश्लेषण' : 'Departmental Workload Distribution'}
           </h2>
-          <div className="space-y-3 text-xs">
-            <div className="flex justify-between items-center py-1 border-b border-zinc-50">
-              <span className="text-zinc-500">{language === 'ne' ? 'कुल दर्ता केस संख्या:' : 'Total Registered Cases:'}</span>
-              <span className="font-semibold text-zinc-800">{formatNum(summary ? summary.kpi.total_cases : 8)}</span>
+          {departments.length === 0 ? (
+            <p className="text-xs text-zinc-600">{language === 'ne' ? 'हाल शाखागत दर्ता छैन।' : 'No departmental visitor entries yet.'}</p>
+          ) : (
+            <div className="space-y-3">
+              {departments.map((d) => {
+                const count = d.total_visitors || 0;
+                const pct = total > 0 ? Math.round((count / total) * 100) : 0;
+                return (
+                  <div key={d.id} className="space-y-1">
+                    <div className="flex justify-between text-xs">
+                      <span className="font-semibold text-zinc-900">{language === 'ne' ? d.name_ne : d.name_en}</span>
+                      <span className="text-zinc-600 font-mono">
+                        {formatNum(count)} ({formatNum(pct)}%) | {formatNum(d.resolution_rate)}%
+                      </span>
+                    </div>
+                    <div className="w-full bg-zinc-100 h-2 rounded-full overflow-hidden">
+                      <div className="bg-police-700 h-2 rounded-full" style={{ width: `${Math.max(4, pct)}%` }} />
+                    </div>
+                  </div>
+                );
+              })}
             </div>
-            <div className="flex justify-between items-center py-1 border-b border-zinc-50">
-              <span className="text-zinc-500">{language === 'ne' ? 'कार्यालय भित्र रहेका सेवाग्राही:' : 'Visitors Currently On Premises:'}</span>
-              <span className="font-semibold text-zinc-800">{formatNum(summary ? summary.kpi.on_premises : 3)}</span>
+          )}
+        </div>
+
+        <div className="bg-white p-5 rounded-lg border border-police-200 space-y-4">
+          <h2 className="text-xs font-bold text-police-950 pb-2 border-b border-zinc-200">
+            {language === 'ne' ? 'गुनासो मुख्य जिस्ट तथा ढिलाइ विश्लेषण' : 'Grievance Key Gist & Delay Summary'}
+          </h2>
+          <div className="space-y-2 text-xs">
+            <div className="flex justify-between py-1 border-b border-zinc-100">
+              <span className="text-zinc-600">{language === 'ne' ? 'गेटबाट तत्काल फिर्ता पठाइएका:' : 'Immediate Gate Returns:'}</span>
+              <span className="font-bold font-mono text-zinc-900">{formatNum(kpi?.immediate_gate_returns ?? 0)}</span>
             </div>
-            <div className="flex justify-between items-center py-1 border-b border-zinc-50">
-              <span className="text-zinc-500">{language === 'ne' ? 'नागरिक सेवा सन्तुष्टि दर:' : 'Citizen Satisfaction:'}</span>
-              <span className="font-semibold text-emerald-700">{language === 'ne' ? '९६.२% सकारात्मक' : '96.2% Positive'}</span>
+            <div className="flex justify-between py-1 border-b border-zinc-100">
+              <span className="text-zinc-600">{language === 'ne' ? 'प्रतीक्षारत संशोधन अनुरोध:' : 'Pending Correction Approvals:'}</span>
+              <span className="font-bold font-mono text-zinc-900">{formatNum(kpi?.pending_corrections ?? 0)}</span>
             </div>
-            <div className="flex justify-between items-center py-1 border-b border-zinc-50">
-              <span className="text-zinc-500">{language === 'ne' ? 'डिजिटल दर्ता पूर्णता (१४ स्तम्भ):' : 'Data Integrity:'}</span>
-              <span className="font-semibold text-zinc-800">{language === 'ne' ? '१००% प्रमाणित' : '100% Certified'}</span>
+            <div className="flex justify-between py-1 border-b border-zinc-100">
+              <span className="text-zinc-600">{language === 'ne' ? 'ढिलाइ भई सम्पन्न भएका काम:' : 'Completed After Delay:'}</span>
+              <span className="font-bold font-mono text-zinc-900">{formatNum(kpi?.delayed_completions ?? 0)}</span>
             </div>
+
+            {grievanceGists.length > 0 && (
+              <div className="pt-2 space-y-1.5">
+                <span className="text-zinc-700 font-bold block">
+                  {language === 'ne' ? 'गुनासोको मुख्य जिस्ट वर्गीकरण:' : 'Grievances by Key Gist:'}
+                </span>
+                {grievanceGists.map((g) => (
+                  <div key={g.gist} className="flex justify-between p-2 rounded bg-amber-50 border border-amber-200 text-amber-950">
+                    <span className="font-medium">{g.gist}</span>
+                    <span className="font-mono font-bold">{formatNum(g.count)}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+
             {summary?.delay_reasons && summary.delay_reasons.length > 0 && (
-              <div className="pt-2">
-                <span className="text-zinc-500 block mb-1 font-medium">{language === 'ne' ? 'प्रमुख ढिलाई कारणहरू:' : 'Primary Delay Reasons:'}</span>
+              <div className="pt-2 space-y-1">
+                <span className="text-zinc-700 font-bold block">
+                  {language === 'ne' ? 'काम नहुनुका प्रमुख कारणहरू:' : 'Primary Non-Completion Reasons:'}
+                </span>
                 {summary.delay_reasons.map((dr, idx) => (
-                  <div key={idx} className="p-2 bg-rose-50/50 rounded border border-rose-100 text-[11px] text-rose-800 mt-1">
-                    • {dr.reason} ({formatNum(dr.count)})
+                  <div key={idx} className="p-2 bg-rose-50 rounded border border-rose-200 text-[11px] text-rose-900">
+                    {dr.reason} ({formatNum(dr.count)})
                   </div>
                 ))}
               </div>

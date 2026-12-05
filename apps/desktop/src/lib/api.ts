@@ -1,235 +1,325 @@
-import { 
-  VisitorEntry, 
-  CaseRequest, 
-  Department, 
-  Officer, 
-  AuditLog, 
-  AISuggestionResponse 
+import {
+  VisitorEntry,
+  CaseRequest,
+  Department,
+  Officer,
+  Office,
+  AuditLog,
+  AISuggestionResponse,
+  PermissionDefinition,
+  CorrectionRequest,
+  Grievance,
+  GrievanceCategoryOption,
+  Attachment,
+  VisitorFollowUpLog,
+  PortfolioAIInsights,
+  CaseProgressAnalysis,
+  CitizenFeedbackItem,
 } from './types';
+
+import { invoke } from '@tauri-apps/api/core';
+
+let _runtimeApiBaseUrl = 'http://127.0.0.1:8000';
+let _runtimeIpcToken = '';
+
+function isAllowedApiUrl(raw: string): boolean {
+  try {
+    const parsed = new URL(raw);
+    const isLoopback =
+      parsed.hostname === 'localhost' ||
+      parsed.hostname === '127.0.0.1' ||
+      parsed.hostname === '::1';
+    if (isLoopback) {
+      return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+    }
+    // Enforce TLS for any remote station/cloud server URL
+    return parsed.protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
+export async function initRuntimeApiConfig(): Promise<void> {
+  try {
+    if (typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window) {
+      const cfg = await invoke<{ api_base_url: string; ipc_token: string }>('get_runtime_api_config');
+      if (cfg?.api_base_url) {
+        _runtimeApiBaseUrl = cfg.api_base_url.replace(/\/+$/, '');
+      }
+      if (cfg?.ipc_token) {
+        _runtimeIpcToken = cfg.ipc_token;
+      }
+    }
+  } catch {
+    // Fallback to default local endpoint outside Tauri shell
+  }
+}
+
+export function getIpcHeaders(): Record<string, string> {
+  return _runtimeIpcToken ? { 'X-Nagarik-IPC-Token': _runtimeIpcToken } : {};
+}
 
 export function getBaseApiUrl(): string {
   const custom = localStorage.getItem('nagarik360_api_url');
   if (custom && custom.trim()) {
-    return custom.trim().replace(/\/+$/, '');
+    const cleaned = custom.trim().replace(/\/+$/, '');
+    if (isAllowedApiUrl(cleaned)) {
+      return cleaned;
+    }
   }
-  return 'http://localhost:8000';
+  const envUrl = (import.meta as any)?.env?.VITE_API_URL;
+  if (typeof envUrl === 'string' && envUrl.trim()) {
+    const cleaned = envUrl.trim().replace(/\/+$/, '');
+    if (isAllowedApiUrl(cleaned)) {
+      return cleaned;
+    }
+  }
+  return _runtimeApiBaseUrl;
 }
 
 export function setBaseApiUrl(url: string): void {
-  localStorage.setItem('nagarik360_api_url', url.trim().replace(/\/+$/, ''));
+  const cleaned = url.trim().replace(/\/+$/, '');
+  if (!cleaned) {
+    localStorage.removeItem('nagarik360_api_url');
+    return;
+  }
+  if (!isAllowedApiUrl(cleaned)) {
+    throw new Error('रिमोट सर्भरका लागि सुरक्षित HTTPS ठेगाना मात्र मान्य छ। (Remote server URLs must use HTTPS.)');
+  }
+  localStorage.setItem('nagarik360_api_url', cleaned);
 }
 
-function getAuthHeader(): Record<string, string> {
+function getAuthHeader(isMultipart = false): Record<string, string> {
   const token = localStorage.getItem('nagarik360_token');
   const headers: Record<string, string> = {
-    'Content-Type': 'application/json',
+    ...getIpcHeaders(),
   };
+  if (!isMultipart) {
+    headers['Content-Type'] = 'application/json';
+  }
   if (token) {
     headers['Authorization'] = `Bearer ${token}`;
   }
   return headers;
 }
 
-// Fallback seed records if backend is offline
-const FALLBACK_REGISTER: VisitorEntry[] = [
-  {
-    id: "f8",
-    sn: 8,
-    arrival_date_bs: "२०८१।०५।२८",
-    arrival_time: "1:10 pm",
-    departure_time: "2:40 pm",
-    visitor_name: "सुजन राई",
-    address: "खोटाङ (हाल: काठमाडौँ)",
-    mobile_number: "९८४६४४२१२०",
-    vehicle_used: "-",
-    work_description: "प्रहरी प्रधानमा नाता प्रमाणितका लागि सि.अ. बुझ्नको लागि",
-    concerned_department: "प्रशासन शाखा (प्र.अ.)",
-    concerned_officer: "प्रशासन अधिकृत",
-    work_status: "काम भएको",
-    delay_reason: "-",
-    follow_up_date_bs: "-",
-    follow_up_progress: "प्रक्रिया बुझाइएको, सिफारिस तयार भएको",
-    remarks: "कै."
-  },
-  {
-    id: "f9",
-    sn: 9,
-    arrival_date_bs: "२०८१।०५।२९",
-    arrival_time: "12:30 pm",
-    departure_time: "2:40 pm",
-    visitor_name: "कल्पना तामाङ",
-    address: "सोलु",
-    mobile_number: "९८२५३३५५२८",
-    vehicle_used: "-",
-    work_description: "लेनदेन सम्बन्धी छलफलका लागि",
-    concerned_department: "लेखा शाखा (लेखा अधिकृत)",
-    concerned_officer: "लेखा अधिकृत",
-    work_status: "काम भएको",
-    delay_reason: "-",
-    follow_up_date_bs: "-",
-    follow_up_progress: "छलफल सम्पन्न, सहमति भएको",
-    remarks: "कै."
-  },
-  {
-    id: "f10",
-    sn: 10,
-    arrival_date_bs: "२०८१।०५।२४",
-    arrival_time: "11:30 am",
-    departure_time: "1:20 pm",
-    visitor_name: "अमृत दाहाल / राणा तामाङ",
-    address: "सुनसरी (हाल: झापा ताप्लेजुङ्ग)",
-    mobile_number: "९८०४५२२६४६",
-    vehicle_used: "-",
-    work_description: "भेटघाटका लागि",
-    concerned_department: "प्रशासन शाखा (प्र.नि. शान्ति शर्मा वहद)",
-    concerned_officer: "प्र.नि. शान्ति शर्मा वहद",
-    work_status: "काम भएको",
-    delay_reason: "-",
-    follow_up_date_bs: "-",
-    follow_up_progress: "भेटघाट तथा परामर्श सम्पन्न",
-    remarks: "कै."
-  },
-  {
-    id: "f11",
-    sn: 11,
-    arrival_date_bs: "२०८१।०५।२४",
-    arrival_time: "10:30 am",
-    departure_time: "10:30 am",
-    visitor_name: "दल ब. खत्री",
-    address: "विराटनगर मोरङ",
-    mobile_number: "९८४२०९६५०८",
-    vehicle_used: "-",
-    work_description: "लेनदेन सेवा सम्बन्धमा",
-    concerned_department: "लेखा शाखा (लेखा अधिकृत)",
-    concerned_officer: "लेखा अधिकृत",
-    work_status: "काम भएको",
-    delay_reason: "-",
-    follow_up_date_bs: "-",
-    follow_up_progress: "लेनदेन सेवा फाइल स्वीकृत गरी लेखा प्रक्रियामा गएको",
-    remarks: "कै."
-  },
-  {
-    id: "f12",
-    sn: 12,
-    arrival_date_bs: "२०८१।०५।२८",
-    arrival_time: "10:30 am",
-    departure_time: "-",
-    visitor_name: "सुमित्रा अधिकारी",
-    address: "झापा वडा नं ३",
-    mobile_number: "९८४१२३४५६७",
-    vehicle_used: "पैदल",
-    work_description: "नाता प्रमाणित सम्बन्धी सिफारिस पत्र माग",
-    concerned_department: "प्रशासन शाखा (प्र.अ.)",
-    concerned_officer: "प्रशासन अधिकृत",
-    work_status: "काम नभएको",
-    delay_reason: "कागजात अपुग भएको (सम्बन्धित वडाको सर्जमिन मुचुल्का बाँकी)",
-    follow_up_date_bs: "२०८१।०६।०२",
-    follow_up_progress: "-",
-    remarks: "आवश्यक कागजात लिएर आउने प्रतिवद्धता"
-  },
-  {
-    id: "f13",
-    sn: 13,
-    arrival_date_bs: "२०८१।०५।२९",
-    arrival_time: "11:00 am",
-    departure_time: "12:15 pm",
-    visitor_name: "रमेश खड्का",
-    address: "धनकुटा",
-    mobile_number: "९८१२३४५६७८",
-    vehicle_used: "बा २ ज ४५६७",
-    work_description: "सवारी दुर्घटना सम्बन्धी सोधपुछ तथा बीमा दाबी प्रक्रिया",
-    concerned_department: "ट्राफिक तथा सवारी व्यवस्थापन शाखा",
-    concerned_officer: "ट्राफिक निरीक्षक",
-    work_status: "काम भएको",
-    delay_reason: "-",
-    follow_up_date_bs: "-",
-    follow_up_progress: "सोधपुछ तथा कानुनी परामर्श प्रदान गरिएको",
-    remarks: "कै."
-  },
-  {
-    id: "f14",
-    sn: 14,
-    arrival_date_bs: "२०८१।०५।३०",
-    arrival_time: "09:30 am",
-    departure_time: "-",
-    visitor_name: "दिपक श्रेष्ठ",
-    address: "मोरङ पथरी",
-    mobile_number: "९८०१२३४५६७",
-    vehicle_used: "को १ च १२३४",
-    work_description: "नागरिकता प्रमाणपत्र हराएको सिफारिस र अनुसन्धान सहयोग",
-    concerned_department: "नागरिक सहायता कक्ष / प्रशासन शाखा",
-    concerned_officer: "सहायक निरीक्षक",
-    work_status: "प्रक्रियामा",
-    delay_reason: "प्रमाण कागजात प्रमाणीकरण भइरहेको",
-    follow_up_date_bs: "२०८१।०६।०१",
-    follow_up_progress: "प्रमाण पत्र जाँचधीन",
-    remarks: "वडा कार्यालयबाट मुचुल्का मगाइएको"
+function handleUnauthorizedResponse(res: Response): void {
+  if (res.status === 401 && localStorage.getItem('nagarik360_token')) {
+    window.dispatchEvent(new CustomEvent('nagarik360:unauthorized'));
   }
-];
+}
 
 export async function checkServerHealth(): Promise<boolean> {
   try {
-    const res = await fetch(`${getBaseApiUrl()}/health`, { signal: AbortSignal.timeout(3000) });
+    const res = await fetch(`${getBaseApiUrl()}/health`, {
+      headers: getIpcHeaders(),
+      signal: AbortSignal.timeout(3000),
+    });
     return res.ok;
   } catch {
     return false;
   }
 }
 
-export async function fetchVisitors(search?: string, status?: string): Promise<{ records: VisitorEntry[], stats: any }> {
+export async function fetchBootstrapStatus(): Promise<boolean> {
   try {
-    const params = new URLSearchParams();
-    if (search) params.append('search', search);
-    if (status && status !== 'all') params.append('status', status);
-
-    const res = await fetch(`${getBaseApiUrl()}/api/v1/visitors/?${params.toString()}`, {
-      headers: getAuthHeader(),
-      signal: AbortSignal.timeout(4000)
+    const res = await fetch(`${getBaseApiUrl()}/api/v1/auth/bootstrap-status`, {
+      headers: getIpcHeaders(),
+      signal: AbortSignal.timeout(3500),
     });
+    if (res.ok) {
+      const data = await res.json();
+      return Boolean(data.needs_setup);
+    }
+  } catch {
+    // Ignore transient startup check error
+  }
+  return false;
+}
 
+export async function bootstrapInitialAdmin(payload: {
+  username: string;
+  email: string;
+  password: string;
+  full_name_ne: string;
+  full_name_en: string;
+  rank_designation: string;
+  badge_number?: string;
+}): Promise<{ access_token: string; user: any }> {
+  const res = await fetch(`${getBaseApiUrl()}/api/v1/auth/bootstrap-admin`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      ...getIpcHeaders(),
+    },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || 'प्रारम्भिक प्रशासक खाता निर्माण गर्न सकिएन।');
+  }
+  return await res.json();
+}
+
+export async function fetchOffices(includeAll = false): Promise<{ offices: Office[]; current_office_id: string | null }> {
+  try {
+    const res = await fetch(`${getBaseApiUrl()}/api/v1/offices/?include_all=${includeAll}`, {
+      headers: getAuthHeader(),
+      signal: AbortSignal.timeout(4000),
+    });
     if (res.ok) {
       return await res.json();
     }
   } catch (err) {
-    console.warn('API fetchVisitors fallback to local state:', err);
+    console.warn('fetchOffices error:', err);
   }
+  return { offices: [], current_office_id: null };
+}
 
-  // Fallback
-  let filtered = [...FALLBACK_REGISTER];
-  if (search) {
-    const q = search.toLowerCase();
-    filtered = filtered.filter(f => 
-      f.visitor_name.toLowerCase().includes(q) || 
-      f.mobile_number.includes(q) || 
-      f.work_description.toLowerCase().includes(q)
-    );
+export async function createOffice(data: Partial<Office>): Promise<any> {
+  const res = await fetch(`${getBaseApiUrl()}/api/v1/offices/`, {
+    method: 'POST',
+    headers: getAuthHeader(),
+    body: JSON.stringify(data),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || 'कार्यालय थप्न सकिएन');
   }
-  if (status && status !== 'all') {
-    filtered = filtered.filter(f => f.work_status === status);
-  }
+  return await res.json();
+}
 
-  const done = filtered.filter(f => f.work_status === 'काम भएको').length;
-  const notDone = filtered.filter(f => f.work_status === 'काम नभएको').length;
-  const inProgress = filtered.filter(f => f.work_status === 'प्रक्रियामा').length;
-  const onPremises = filtered.filter(f => !f.departure_time || f.departure_time === '-').length;
+export interface VisitorQueryFilters {
+  fiscalYearBs?: string;
+  dateFromBs?: string;
+  dateToBs?: string;
+  dueTodayBs?: string;
+  overdueOnly?: boolean;
+  page?: number;
+  pageSize?: number;
+}
 
-  return {
-    records: filtered,
-    stats: {
-      total: filtered.length,
-      done,
-      notDone,
-      inProgress,
-      onPremises
+export async function fetchVisitors(
+  search?: string,
+  status?: string,
+  officeId?: string,
+  outcomeCategory?: string,
+  repeatOnly?: boolean,
+  extra?: VisitorQueryFilters
+): Promise<{
+  records: VisitorEntry[];
+  stats: any;
+  total?: number;
+  filtered_total?: number;
+  page?: number;
+  page_size?: number;
+  total_pages?: number;
+  error?: string | null;
+}> {
+  try {
+    const params = new URLSearchParams();
+    if (search) params.append('search', search);
+    if (status && status !== 'all') params.append('status', status);
+    if (officeId && officeId !== 'all') params.append('office_id', officeId);
+    if (outcomeCategory && outcomeCategory !== 'all') params.append('outcome_category', outcomeCategory);
+    if (repeatOnly) params.append('repeat_only', 'true');
+    if (extra?.fiscalYearBs) params.append('fiscal_year_bs', extra.fiscalYearBs);
+    if (extra?.dateFromBs) params.append('date_from_bs', extra.dateFromBs);
+    if (extra?.dateToBs) params.append('date_to_bs', extra.dateToBs);
+    if (extra?.dueTodayBs) params.append('due_today_bs', extra.dueTodayBs);
+    if (extra?.overdueOnly) params.append('overdue_only', 'true');
+    if (extra?.page) params.append('page', String(extra.page));
+    if (extra?.pageSize) params.append('page_size', String(extra.pageSize));
+
+    const res = await fetch(`${getBaseApiUrl()}/api/v1/visitors/?${params.toString()}`, {
+      headers: getAuthHeader(),
+      signal: AbortSignal.timeout(5000),
+    });
+
+    handleUnauthorizedResponse(res);
+    if (res.ok) {
+      const data = await res.json();
+      return { ...data, error: null };
     }
-  };
+    const errBody = await res.json().catch(() => ({}));
+    return {
+      records: [],
+      stats: {
+        total: 0,
+        done: 0,
+        notDone: 0,
+        inProgress: 0,
+        onPremises: 0,
+        ineligibleClosed: 0,
+        repeatVisits: 0,
+        immediateGateReturns: 0,
+      },
+      error: errBody.detail || 'दर्ता अभिलेख लोड गर्न सकिएन। (Could not load visitor records.)',
+    };
+  } catch (err) {
+    console.warn('API fetchVisitors error:', err);
+    return {
+      records: [],
+      stats: {
+        total: 0,
+        done: 0,
+        notDone: 0,
+        inProgress: 0,
+        onPremises: 0,
+        ineligibleClosed: 0,
+        repeatVisits: 0,
+        immediateGateReturns: 0,
+      },
+      error: 'सर्भरसँग सम्पर्क हुन सकेन। कृपया पुनः प्रयास गर्नुहोस्। (Unable to load records from server.)',
+    };
+  }
+}
+
+export async function lookupPreviousVisitors(mobile?: string, name?: string): Promise<any[]> {
+  try {
+    const params = new URLSearchParams();
+    if (mobile) params.append('mobile', mobile);
+    if (name) params.append('name', name);
+    const res = await fetch(`${getBaseApiUrl()}/api/v1/visitors/lookup-previous?${params.toString()}`, {
+      headers: getAuthHeader(),
+      signal: AbortSignal.timeout(3000),
+    });
+    if (res.ok) {
+      const data = await res.json();
+      return data.matches || [];
+    }
+  } catch {
+    return [];
+  }
+  return [];
+}
+
+export async function fetchVisitorDetails(id: string): Promise<
+  VisitorEntry & {
+    followup_logs?: VisitorFollowUpLog[];
+    repeat_chain?: any[];
+    attachments?: Attachment[];
+    grievances?: Grievance[];
+    correction_requests?: CorrectionRequest[];
+    feedbacks?: CitizenFeedbackItem[];
+    progress_analysis?: CaseProgressAnalysis;
+  }
+> {
+  const res = await fetch(`${getBaseApiUrl()}/api/v1/visitors/${id}`, {
+    headers: getAuthHeader(),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || 'विवरण लोड गर्न सकिएन');
+  }
+  return await res.json();
 }
 
 export async function createVisitor(data: Partial<VisitorEntry>): Promise<any> {
   const res = await fetch(`${getBaseApiUrl()}/api/v1/visitors/`, {
     method: 'POST',
     headers: getAuthHeader(),
-    body: JSON.stringify(data)
+    body: JSON.stringify(data),
   });
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
@@ -242,7 +332,7 @@ export async function updateVisitor(id: string, data: Partial<VisitorEntry> & { 
   const res = await fetch(`${getBaseApiUrl()}/api/v1/visitors/${id}`, {
     method: 'PATCH',
     headers: getAuthHeader(),
-    body: JSON.stringify(data)
+    body: JSON.stringify(data),
   });
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
@@ -251,13 +341,240 @@ export async function updateVisitor(id: string, data: Partial<VisitorEntry> & { 
   return await res.json();
 }
 
+export async function logVisitorFollowUp(
+  id: string,
+  payload: {
+    stage_name: string;
+    notes: string;
+    outcome_status: string;
+    outcome_category?: string;
+    ineligible_reason?: string;
+    delay_reason?: string;
+    next_follow_up_date_bs?: string;
+    gate_action?: string;
+  }
+): Promise<any> {
+  const res = await fetch(`${getBaseApiUrl()}/api/v1/visitors/${id}/followup`, {
+    method: 'POST',
+    headers: getAuthHeader(),
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || 'फलो-अप अभिलेख गर्न सकिएन');
+  }
+  return await res.json();
+}
+
+export async function fetchCorrections(status?: string, visitorRegisterId?: string): Promise<CorrectionRequest[]> {
+  try {
+    const params = new URLSearchParams();
+    if (status && status !== 'all') params.append('status', status);
+    if (visitorRegisterId) params.append('visitor_register_id', visitorRegisterId);
+    const res = await fetch(`${getBaseApiUrl()}/api/v1/corrections/?${params.toString()}`, {
+      headers: getAuthHeader(),
+      signal: AbortSignal.timeout(4000),
+    });
+    if (res.ok) {
+      const data = await res.json();
+      return data.corrections || [];
+    }
+  } catch (err) {
+    console.warn('fetchCorrections error:', err);
+  }
+  return [];
+}
+
+export async function createCorrectionRequest(payload: {
+  visitor_register_id: string;
+  proposed_changes: Record<string, any>;
+  reason: string;
+}): Promise<any> {
+  const res = await fetch(`${getBaseApiUrl()}/api/v1/corrections/`, {
+    method: 'POST',
+    headers: getAuthHeader(),
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || 'संशोधन अनुरोध पठाउन सकिएन');
+  }
+  return await res.json();
+}
+
+export async function reviewCorrectionRequest(
+  id: string,
+  decision: 'approved' | 'rejected',
+  approval_remarks?: string
+): Promise<any> {
+  const res = await fetch(`${getBaseApiUrl()}/api/v1/corrections/${id}/review`, {
+    method: 'POST',
+    headers: getAuthHeader(),
+    body: JSON.stringify({ decision, approval_remarks }),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || 'स्वीकृति निर्णय गर्न सकिएन');
+  }
+  return await res.json();
+}
+
+export async function applyCorrectionRequest(id: string, apply_notes?: string): Promise<any> {
+  const res = await fetch(`${getBaseApiUrl()}/api/v1/corrections/${id}/apply`, {
+    method: 'POST',
+    headers: getAuthHeader(),
+    body: JSON.stringify({ apply_notes }),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || 'संशोधन लागू गर्न सकिएन');
+  }
+  return await res.json();
+}
+
+export async function fetchGrievances(filters?: {
+  status?: string;
+  gist_category?: string;
+  submission_mode?: string;
+  search?: string;
+}): Promise<{ grievances: Grievance[]; categories: GrievanceCategoryOption[] }> {
+  try {
+    const params = new URLSearchParams();
+    if (filters?.status && filters.status !== 'all') params.append('status', filters.status);
+    if (filters?.gist_category && filters.gist_category !== 'all') params.append('gist_category', filters.gist_category);
+    if (filters?.submission_mode && filters.submission_mode !== 'all') params.append('submission_mode', filters.submission_mode);
+    if (filters?.search) params.append('search', filters.search);
+    const res = await fetch(`${getBaseApiUrl()}/api/v1/grievances/?${params.toString()}`, {
+      headers: getAuthHeader(),
+      signal: AbortSignal.timeout(4000),
+    });
+    if (res.ok) {
+      return await res.json();
+    }
+  } catch (err) {
+    console.warn('fetchGrievances error:', err);
+  }
+  return { grievances: [], categories: [] };
+}
+
+export async function createGrievance(payload: {
+  visitor_register_id?: string;
+  department_id?: string;
+  concerned_department?: string;
+  citizen_name: string;
+  citizen_phone: string;
+  submission_mode: 'written' | 'verbal';
+  gist_category: string;
+  gist_summary: string;
+  full_narrative?: string;
+}): Promise<any> {
+  const res = await fetch(`${getBaseApiUrl()}/api/v1/grievances/`, {
+    method: 'POST',
+    headers: getAuthHeader(),
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || 'गुनासो दर्ता गर्न सकिएन');
+  }
+  return await res.json();
+}
+
+export async function updateGrievance(
+  id: string,
+  payload: {
+    status?: string;
+    office_justification?: string;
+    resolution_notes?: string;
+    gist_category?: string;
+    gist_summary?: string;
+  }
+): Promise<any> {
+  const res = await fetch(`${getBaseApiUrl()}/api/v1/grievances/${id}`, {
+    method: 'PATCH',
+    headers: getAuthHeader(),
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || 'गुनासो अद्यावधिक गर्न सकिएन');
+  }
+  return await res.json();
+}
+
+export async function uploadAttachment(
+  entityType: string,
+  entityId: string,
+  file: File,
+  documentCategory = 'written_complaint',
+  notes?: string
+): Promise<{ success: boolean; attachment: Attachment; message: string }> {
+  const formData = new FormData();
+  formData.append('entity_type', entityType);
+  formData.append('entity_id', entityId);
+  formData.append('document_category', documentCategory);
+  if (notes) formData.append('notes', notes);
+  formData.append('file', file);
+
+  const res = await fetch(`${getBaseApiUrl()}/api/v1/attachments/upload`, {
+    method: 'POST',
+    headers: getAuthHeader(true),
+    body: formData,
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || 'फाइल अपलोड गर्न सकिएन');
+  }
+  return await res.json();
+}
+
+export async function fetchAttachments(entityType: string, entityId: string): Promise<Attachment[]> {
+  try {
+    const params = new URLSearchParams({ entity_type: entityType, entity_id: entityId });
+    const res = await fetch(`${getBaseApiUrl()}/api/v1/attachments/?${params.toString()}`, {
+      headers: getAuthHeader(),
+    });
+    if (res.ok) {
+      const data = await res.json();
+      return data.attachments || [];
+    }
+  } catch {
+    return [];
+  }
+  return [];
+}
+
+export function getAttachmentDownloadUrl(attachmentId: string): string {
+  return `${getBaseApiUrl()}/api/v1/attachments/${attachmentId}/download`;
+}
+
+export async function downloadAttachment(attachmentId: string, filename: string): Promise<void> {
+  const res = await fetch(getAttachmentDownloadUrl(attachmentId), {
+    headers: getAuthHeader(true),
+  });
+  handleUnauthorizedResponse(res);
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || 'फाइल डाउनलोड गर्न सकिएन');
+  }
+  const blob = await res.blob();
+  const blobUrl = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = blobUrl;
+  a.download = filename || 'document';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  window.setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
+}
+
 export async function fetchAISuggestions(workDescription: string): Promise<AISuggestionResponse> {
   try {
     const res = await fetch(`${getBaseApiUrl()}/api/v1/ai/suggest`, {
       method: 'POST',
       headers: getAuthHeader(),
       body: JSON.stringify({ work_description: workDescription }),
-      signal: AbortSignal.timeout(4000)
+      signal: AbortSignal.timeout(4000),
     });
     if (res.ok) {
       return await res.json();
@@ -266,51 +583,35 @@ export async function fetchAISuggestions(workDescription: string): Promise<AISug
     console.warn('AI suggestions API unavailable, using local similarity heuristic:', err);
   }
 
-  // Heuristic offline suggestion
   const lower = workDescription.toLowerCase();
-  let dept = "प्रशासन शाखा (प्र.अ.)";
-  let officer = "प्रशासन अधिकृत";
+  let dept = 'प्रशासन शाखा';
+  let officer = 'प्रशासन अधिकृत';
 
-  if (lower.includes("लेनदेन") || lower.includes("पैसा") || lower.includes("रकम") || lower.includes("लेखा") || lower.includes("बजेट")) {
-    dept = "लेखा शाखा (लेखा अधिकृत)";
-    officer = "लेखा अधिकृत";
-  } else if (lower.includes("सवारी") || lower.includes("गाडी") || lower.includes("दुर्घटना") || lower.includes("ट्राफिक") || lower.includes("लाईसेन्स")) {
-    dept = "ट्राफिक तथा सवारी व्यवस्थापन शाखा";
-    officer = "ट्राफिक निरीक्षक";
-  } else if (lower.includes("चोरी") || lower.includes("कुटपिट") || lower.includes("अनुसन्धान") || lower.includes("मुद्दा") || lower.includes("जाहेरी")) {
-    dept = "अनुसन्धान तथा अपराध नियन्त्रण शाखा";
-    officer = "प्र.ना.उ. राम प्रसाद पराजुली";
+  if (lower.includes('लेनदेन') || lower.includes('पैसा') || lower.includes('रकम') || lower.includes('लेखा')) {
+    dept = 'लेखा शाखा';
+    officer = 'लेखा अधिकृत';
+  } else if (lower.includes('सवारी') || lower.includes('गाडी') || lower.includes('दुर्घटना') || lower.includes('ट्राफिक')) {
+    dept = 'ट्राफिक तथा सवारी व्यवस्थापन शाखा';
+    officer = 'ट्राफिक निरीक्षक';
+  } else if (lower.includes('चोरी') || lower.includes('अनुसन्धान') || lower.includes('जाहेरी') || lower.includes('मुचुल्का')) {
+    dept = 'अनुसन्धान तथा अपराध नियन्त्रण शाखा';
+    officer = 'राम प्रसाद पराजुली';
   }
 
   return {
-    matches: [
-      {
-        id: "f8",
-        sn: 8,
-        visitor_name: "सुजन राई",
-        work_description: "प्रहरी प्रधानमा नाता प्रमाणितका लागि सि.अ. बुझ्नको लागि",
-        concerned_department: "प्रशासन शाखा (प्र.अ.)",
-        concerned_officer: "प्रशासन अधिकृत",
-        work_status: "काम भएको",
-        similarity_score: 0.88,
-        similarity_percentage: 88,
-        confidence_level: "High",
-        common_terms: ["नाता प्रमाणित", "प्रहरी प्रधान", "सिफारिस"],
-        suggested_action: 'विगतको दर्ता क्र.सं. ८ अनुसार यो काम "प्रशासन शाखा (प्र.अ.)" मा पठाई काम भएको थियो।'
-      }
-    ],
+    matches: [],
     recommendedDepartment: dept,
     recommendedOfficer: officer,
-    topConfidence: "High",
-    summaryReason: "विगतको दर्ता पुस्तिकामा समान प्रकृतिका कार्यसम्पादनको आधारमा सिफारिस गरिएको हो।"
+    topConfidence: 'High',
+    summaryReason: 'विगतको दर्ता पुस्तिकामा समान प्रकृतिका कार्यसम्पादनको आधारमा सिफारिस गरिएको हो।',
   };
 }
 
-export async function fetchDepartments(): Promise<Department[]> {
+export async function fetchDepartments(includeInactive = false): Promise<Department[]> {
   try {
-    const res = await fetch(`${getBaseApiUrl()}/api/v1/departments/`, {
+    const res = await fetch(`${getBaseApiUrl()}/api/v1/departments/?include_inactive=${includeInactive}`, {
       headers: getAuthHeader(),
-      signal: AbortSignal.timeout(3000)
+      signal: AbortSignal.timeout(3000),
     });
     if (res.ok) {
       const data = await res.json();
@@ -319,34 +620,119 @@ export async function fetchDepartments(): Promise<Department[]> {
   } catch (err) {
     console.warn('Departments fallback:', err);
   }
-  return [
-    { id: "1", code: "ADMIN", name_en: "Administration Section", name_ne: "प्रशासन शाखा", head_name: "सन्तोष न्यौपाने (प्रमुख प्रशासकीय अधिकृत)", officer_count: 8, is_active: true },
-    { id: "2", code: "ACCOUNTS", name_en: "Accounts & Finance", name_ne: "लेखा शाखा", head_name: "राजेन्द्र शर्मा (लेखा अधिकृत)", officer_count: 4, is_active: true },
-    { id: "3", code: "INVESTIGATION", name_en: "Crime Investigation", name_ne: "अनुसन्धान तथा अपराध नियन्त्रण शाखा", head_name: "राम प्रसाद पराजुली (प्र.ना.उ.)", officer_count: 14, is_active: true },
-    { id: "4", code: "TRAFFIC", name_en: "Traffic Management", name_ne: "ट्राफिक तथा सवारी व्यवस्थापन शाखा", head_name: "ट्राफिक निरीक्षक", officer_count: 6, is_active: true },
-    { id: "5", code: "COMMUNITY", name_en: "Community Police", name_ne: "सामुदायिक प्रहरी सेवा शाखा", head_name: "सुनिता श्रेष्ठ (स.नि.)", officer_count: 5, is_active: true }
-  ];
+  return [];
 }
 
-export async function fetchOfficers(): Promise<Officer[]> {
+export async function createDepartment(payload: {
+  code: string;
+  name_en: string;
+  name_ne: string;
+  description_ne?: string;
+  description_en?: string;
+  office_id?: string | null;
+  parent_department_id?: string | null;
+  head_officer_id?: string | null;
+}): Promise<any> {
+  const res = await fetch(`${getBaseApiUrl()}/api/v1/departments/`, {
+    method: 'POST',
+    headers: getAuthHeader(),
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || 'शाखा थप्न सकिएन');
+  }
+  return await res.json();
+}
+
+export async function updateDepartment(id: string, payload: Partial<Department>): Promise<any> {
+  const res = await fetch(`${getBaseApiUrl()}/api/v1/departments/${id}`, {
+    method: 'PATCH',
+    headers: getAuthHeader(),
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || 'शाखा अद्यावधिक गर्न सकिएन');
+  }
+  return await res.json();
+}
+
+export async function fetchOfficersData(): Promise<{
+  officers: Officer[];
+  permission_catalog: PermissionDefinition[];
+  role_defaults: Record<string, Record<string, boolean>>;
+}> {
   try {
     const res = await fetch(`${getBaseApiUrl()}/api/v1/officers/`, {
       headers: getAuthHeader(),
-      signal: AbortSignal.timeout(3000)
+      signal: AbortSignal.timeout(3000),
     });
     if (res.ok) {
-      const data = await res.json();
-      return data.officers || [];
+      return await res.json();
     }
   } catch (err) {
-    console.warn('Officers fallback:', err);
+    console.warn('Officers fetch error:', err);
   }
-  return [
-    { id: "1", badge_number: "POL-ADM-001", username: "admin", email: "admin@police.gov.np", full_name_en: "Santosh Neupane", full_name_ne: "सन्तोष न्यौपाने", rank_designation: "प्रमुख प्रशासकीय अधिकृत", role: "super_admin", department_name: "प्रशासन शाखा", phone_number: "९८५१०००००१", is_active: true },
-    { id: "2", badge_number: "POL-REC-002", username: "reception", email: "reception@police.gov.np", full_name_en: "Sunita Shrestha", full_name_ne: "सुनिता श्रेष्ठ", rank_designation: "सहायक निरीक्षक", role: "reception_staff", department_name: "सामुदायिक प्रहरी सेवा शाखा", phone_number: "९८५१०००००२", is_active: true },
-    { id: "3", badge_number: "POL-ACT-003", username: "lekhadhikari", email: "lekha@police.gov.np", full_name_en: "Rajendra Sharma", full_name_ne: "राजेन्द्र शर्मा", rank_designation: "लेखा अधिकृत", role: "department_head", department_name: "लेखा शाखा", phone_number: "९८५१०००००३", is_active: true },
-    { id: "4", badge_number: "POL-DSP-004", username: "dsp_ram", email: "ram@police.gov.np", full_name_en: "Ram Prasad Parajuli", full_name_ne: "राम प्रसाद पराजुली", rank_designation: "प्रहरी नायव उपरीक्षक (प्र.ना.उ.)", role: "department_officer", department_name: "अनुसन्धान तथा अपराध नियन्त्रण शाखा", phone_number: "९८५१०००००४", is_active: true }
-  ];
+  return { officers: [], permission_catalog: [], role_defaults: {} };
+}
+
+export async function fetchOfficers(): Promise<Officer[]> {
+  const data = await fetchOfficersData();
+  return data.officers;
+}
+
+export async function createOfficer(payload: {
+  username: string;
+  email: string;
+  password: string;
+  full_name_en: string;
+  full_name_ne: string;
+  rank_designation: string;
+  role: string;
+  department_id?: string | null;
+  office_id?: string | null;
+  badge_number?: string;
+  phone_number?: string;
+  permissions?: Record<string, boolean>;
+}): Promise<any> {
+  const res = await fetch(`${getBaseApiUrl()}/api/v1/officers/`, {
+    method: 'POST',
+    headers: getAuthHeader(),
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || 'कर्मचारी दर्ता गर्न सकिएन');
+  }
+  return await res.json();
+}
+
+export async function updateOfficer(
+  id: string,
+  payload: {
+    full_name_ne?: string;
+    full_name_en?: string;
+    rank_designation?: string;
+    role?: string;
+    department_id?: string | null;
+    office_id?: string | null;
+    phone_number?: string;
+    badge_number?: string;
+    is_active?: boolean;
+    permissions?: Record<string, boolean>;
+  }
+): Promise<any> {
+  const res = await fetch(`${getBaseApiUrl()}/api/v1/officers/${id}`, {
+    method: 'PATCH',
+    headers: getAuthHeader(),
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || 'कर्मचारी अधिकार अद्यावधिक गर्न सकिएन');
+  }
+  return await res.json();
 }
 
 export async function fetchRequests(status?: string): Promise<CaseRequest[]> {
@@ -355,7 +741,7 @@ export async function fetchRequests(status?: string): Promise<CaseRequest[]> {
     if (status) params.append('status', status);
     const res = await fetch(`${getBaseApiUrl()}/api/v1/requests/?${params.toString()}`, {
       headers: getAuthHeader(),
-      signal: AbortSignal.timeout(3000)
+      signal: AbortSignal.timeout(3000),
     });
     if (res.ok) {
       const data = await res.json();
@@ -364,29 +750,14 @@ export async function fetchRequests(status?: string): Promise<CaseRequest[]> {
   } catch (err) {
     console.warn('Requests fallback:', err);
   }
-  return [
-    {
-      id: "req-1",
-      case_id: "POL-2081-1001",
-      title: "नाता प्रमाणित सम्बन्धी सिफारिस पत्र माग",
-      citizen_name: "सुमित्रा अधिकारी",
-      citizen_phone: "९८४१२३४५६७",
-      description: "नाता प्रमाणित सम्बन्धी सिफारिस पत्र माग गरिएको तर वडाको सर्जमिन मुचुल्का अपुग रहेकाले रोकिएको।",
-      category: "सिफारिस",
-      priority: "high",
-      status: "waiting_for_info",
-      department_name: "प्रशासन शाखा",
-      assigned_officer_name: "सन्तोष न्यौपाने",
-      registration_date_bs: "२०८१।०५।२८"
-    }
-  ];
+  return [];
 }
 
 export async function fetchAuditLogs(): Promise<AuditLog[]> {
   try {
     const res = await fetch(`${getBaseApiUrl()}/api/v1/audit/`, {
       headers: getAuthHeader(),
-      signal: AbortSignal.timeout(3000)
+      signal: AbortSignal.timeout(3000),
     });
     if (res.ok) {
       const data = await res.json();
@@ -395,40 +766,19 @@ export async function fetchAuditLogs(): Promise<AuditLog[]> {
   } catch (err) {
     console.warn('Audit logs fallback:', err);
   }
-  return [
-    {
-      id: "a1",
-      username: "admin",
-      user_role: "super_admin",
-      action: "LOGIN",
-      entity_type: "user",
-      entity_id: "u1",
-      ip_address: "127.0.0.1",
-      workstation_name: "Police-Station-Workstation-01",
-      created_at: new Date().toISOString()
-    },
-    {
-      id: "a2",
-      username: "reception",
-      user_role: "reception_staff",
-      action: "REGISTER_ENTRY_CREATED",
-      entity_type: "visitor_register",
-      entity_id: "14",
-      details: { sn: 14, visitor: "दिपक श्रेष्ठ" },
-      ip_address: "127.0.0.1",
-      workstation_name: "Police-Station-Workstation-01",
-      created_at: new Date(Date.now() - 3600000).toISOString()
-    }
-  ];
+  return [];
 }
 
-export async function askPoliceAI(query: string): Promise<{ answer: string; factual_data?: any }> {
+export async function askPoliceAI(
+  query: string,
+  officeId?: string
+): Promise<{ answer: string; factual_data?: any; insights?: PortfolioAIInsights }> {
   try {
     const res = await fetch(`${getBaseApiUrl()}/api/v1/ai/query`, {
       method: 'POST',
       headers: getAuthHeader(),
-      body: JSON.stringify({ query }),
-      signal: AbortSignal.timeout(4000)
+      body: JSON.stringify({ query, office_id: officeId && officeId !== 'all' ? officeId : undefined }),
+      signal: AbortSignal.timeout(4000),
     });
     if (res.ok) {
       return await res.json();
@@ -437,10 +787,122 @@ export async function askPoliceAI(query: string): Promise<{ answer: string; fact
     console.warn('Police AI query fallback:', err);
   }
   return {
-    answer: "हाल दर्ता पुस्तिकामा १ वटा काम नभएको (सुमित्रा अधिकारी - सर्जमिन मुचुल्का अपुग) र १ वटा प्रक्रियामा रहेको (दिपक श्रेष्ठ - नागरिकता प्रमाण पत्र प्रमाणीकरण) केस छन्। बाँकी ५ वटा सेवाग्राहीको काम सफलतापूर्वक सम्पन्न भएको छ।"
+    answer: 'स्थानीय सर्भरमा जडान हुन नसकेकाले हाल लाइभ तथ्याङ्क उपलब्ध छैन।',
   };
 }
 
+export async function fetchAIInsights(officeId?: string): Promise<PortfolioAIInsights | null> {
+  try {
+    const params = new URLSearchParams();
+    if (officeId && officeId !== 'all') params.append('office_id', officeId);
+    const res = await fetch(`${getBaseApiUrl()}/api/v1/ai/insights?${params.toString()}`, {
+      headers: getAuthHeader(),
+      signal: AbortSignal.timeout(5000),
+    });
+    if (res.ok) {
+      return await res.json();
+    }
+  } catch (err) {
+    console.warn('fetchAIInsights error:', err);
+  }
+  return null;
+}
+
+export async function fetchCaseInsights(visitorId: string): Promise<CaseProgressAnalysis | null> {
+  try {
+    const res = await fetch(`${getBaseApiUrl()}/api/v1/ai/case-insights/${visitorId}`, {
+      headers: getAuthHeader(),
+      signal: AbortSignal.timeout(4000),
+    });
+    if (res.ok) {
+      return await res.json();
+    }
+  } catch (err) {
+    console.warn('fetchCaseInsights error:', err);
+  }
+  return null;
+}
+
+export async function fetchFeedback(
+  sentiment?: string,
+  visitorRegisterId?: string,
+  validityStatus?: string
+): Promise<{
+  feedbacks: CitizenFeedbackItem[];
+  total: number;
+  avg_rating: number;
+  valid_count?: number;
+  invalid_count?: number;
+  pending_review_count?: number;
+  valid_avg_work_progress_pct?: number;
+  categories: GrievanceCategoryOption[];
+}> {
+  try {
+    const params = new URLSearchParams();
+    if (sentiment && sentiment !== 'all') params.append('sentiment', sentiment);
+    if (validityStatus && validityStatus !== 'all') params.append('validity_status', validityStatus);
+    if (visitorRegisterId) params.append('visitor_register_id', visitorRegisterId);
+    const res = await fetch(`${getBaseApiUrl()}/api/v1/feedback/?${params.toString()}`, {
+      headers: getAuthHeader(),
+      signal: AbortSignal.timeout(4000),
+    });
+    if (res.ok) {
+      return await res.json();
+    }
+  } catch (err) {
+    console.warn('fetchFeedback error:', err);
+  }
+  return { feedbacks: [], total: 0, avg_rating: 0, categories: [] };
+}
+
+export async function createFeedback(payload: {
+  visitor_register_id?: string;
+  concerned_department?: string;
+  citizen_name: string;
+  citizen_phone?: string;
+  rating: number;
+  service_speed: string;
+  staff_behavior: string;
+  feedback_category: string;
+  comments: string;
+  validity_status?: string;
+}): Promise<any> {
+  const res = await fetch(`${getBaseApiUrl()}/api/v1/feedback/`, {
+    method: 'POST',
+    headers: getAuthHeader(),
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || 'प्रतिक्रिया सुरक्षित गर्न सकिएन');
+  }
+  return await res.json();
+}
+
+export async function updateFeedbackAction(
+  id: string,
+  payload:
+    | string
+    | {
+        action_taken?: string;
+        validity_status?: string;
+        validity_reason?: string;
+        work_status?: string;
+        work_progress_pct?: number;
+      }
+): Promise<any> {
+  const body = typeof payload === 'string' ? { action_taken: payload } : payload;
+  const res = await fetch(`${getBaseApiUrl()}/api/v1/feedback/${id}`, {
+    method: 'PATCH',
+    headers: getAuthHeader(),
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || 'प्रतिक्रिया कारबाही अद्यावधिक गर्न सकिएन');
+  }
+  return await res.json();
+}
 
 export interface ReportSummary {
   status: string;
@@ -456,6 +918,14 @@ export interface ReportSummary {
     resolved_cases: number;
     pending_cases: number;
     in_progress_cases: number;
+    average_resolution_days: number;
+    average_delay_days: number;
+    delayed_completions: number;
+    ineligible_closed: number;
+    legitimate_pending: number;
+    repeat_visits: number;
+    immediate_gate_returns: number;
+    pending_corrections: number;
   };
   department_breakdown: Array<{
     id: string;
@@ -470,17 +940,38 @@ export interface ReportSummary {
     officer_count: number;
     resolution_rate: number;
   }>;
+  office_breakdown: Array<{
+    id: string;
+    code: string;
+    name_ne: string;
+    name_en: string;
+    office_type: string;
+    hierarchy_level: number;
+    total_visitors: number;
+    completed: number;
+    delayed: number;
+    grievances: number;
+    resolution_rate: number;
+  }>;
+  grievance_summary: {
+    total: number;
+    open: number;
+    resolved: number;
+    by_gist: Array<{ gist: string; count: number }>;
+  };
   delay_reasons: Array<{
     reason: string;
     count: number;
   }>;
 }
 
-export async function fetchReportSummary(): Promise<ReportSummary | null> {
+export async function fetchReportSummary(officeId?: string): Promise<ReportSummary | null> {
   try {
-    const res = await fetch(`${getBaseApiUrl()}/api/v1/reports/summary`, {
+    const params = new URLSearchParams();
+    if (officeId && officeId !== 'all') params.append('office_id', officeId);
+    const res = await fetch(`${getBaseApiUrl()}/api/v1/reports/summary?${params.toString()}`, {
       headers: getAuthHeader(),
-      signal: AbortSignal.timeout(4000)
+      signal: AbortSignal.timeout(4000),
     });
     if (res.ok) {
       return await res.json();
@@ -495,7 +986,7 @@ export async function updateCaseRequest(id: string, payload: any): Promise<any> 
   const res = await fetch(`${getBaseApiUrl()}/api/v1/requests/${id}`, {
     method: 'PATCH',
     headers: getAuthHeader(),
-    body: JSON.stringify(payload)
+    body: JSON.stringify(payload),
   });
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
@@ -504,15 +995,211 @@ export async function updateCaseRequest(id: string, payload: any): Promise<any> 
   return await res.json();
 }
 
-export async function addCaseMilestone(id: string, payload: { milestone: string; description: string; next_action?: string }): Promise<any> {
+export async function addCaseMilestone(
+  id: string,
+  payload: { milestone: string; description: string; next_action?: string }
+): Promise<any> {
   const res = await fetch(`${getBaseApiUrl()}/api/v1/requests/${id}/milestones`, {
     method: 'POST',
     headers: getAuthHeader(),
-    body: JSON.stringify(payload)
+    body: JSON.stringify(payload),
   });
+  handleUnauthorizedResponse(res);
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
     throw new Error(err.detail || 'प्रगति चरण अभिलेख गर्न सकिएन');
+  }
+  return await res.json();
+}
+
+export async function fetchSyncStatus(): Promise<any | null> {
+  try {
+    const res = await fetch(`${getBaseApiUrl()}/api/v1/sync/status`, {
+      headers: getAuthHeader(),
+      signal: AbortSignal.timeout(5000),
+    });
+    handleUnauthorizedResponse(res);
+    if (res.ok) {
+      return await res.json();
+    }
+  } catch (err) {
+    console.warn('Sync status fetch error:', err);
+  }
+  return null;
+}
+
+export async function updateSyncConfig(payload: {
+  cloud_database_url?: string;
+  auto_sync_enabled?: boolean;
+  sync_interval_seconds?: number;
+  test_connection?: boolean;
+}): Promise<any> {
+  const res = await fetch(`${getBaseApiUrl()}/api/v1/sync/config`, {
+    method: 'PUT',
+    headers: getAuthHeader(),
+    body: JSON.stringify(payload),
+  });
+  handleUnauthorizedResponse(res);
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || 'क्लाउड ब्याकअप सेटिङ सुरक्षित गर्न सकिएन');
+  }
+  return await res.json();
+}
+
+export async function testCloudBackupConnection(cloudDatabaseUrl?: string): Promise<{
+  connected: boolean;
+  message: string;
+  masked_url?: string;
+}> {
+  const res = await fetch(`${getBaseApiUrl()}/api/v1/sync/test`, {
+    method: 'POST',
+    headers: getAuthHeader(),
+    body: JSON.stringify({ cloud_database_url: cloudDatabaseUrl || undefined }),
+  });
+  handleUnauthorizedResponse(res);
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || 'क्लाउड जडान परीक्षण गर्न सकिएन');
+  }
+  return await res.json();
+}
+
+export async function runCloudSync(mode: 'two_way' | 'backup_only' | 'restore_from_cloud' = 'two_way'): Promise<any> {
+  const res = await fetch(`${getBaseApiUrl()}/api/v1/sync/run`, {
+    method: 'POST',
+    headers: getAuthHeader(),
+    body: JSON.stringify({ mode }),
+  });
+  handleUnauthorizedResponse(res);
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || 'क्लाउड सिङ्क सञ्चालन गर्न सकिएन');
+  }
+  return await res.json();
+}
+
+export async function fetchLocalBackups(): Promise<Array<{ filename: string; size_bytes: number; created_at: string }>> {
+  try {
+    const res = await fetch(`${getBaseApiUrl()}/api/v1/sync/local-backups`, {
+      headers: getAuthHeader(),
+      signal: AbortSignal.timeout(4000),
+    });
+    handleUnauthorizedResponse(res);
+    if (res.ok) {
+      const data = await res.json();
+      return data.backups || [];
+    }
+  } catch {
+    // ignore
+  }
+  return [];
+}
+
+export async function downloadNewLocalBackup(): Promise<string> {
+  const res = await fetch(`${getBaseApiUrl()}/api/v1/sync/local-backup`, {
+    method: 'POST',
+    headers: getAuthHeader(false),
+  });
+  handleUnauthorizedResponse(res);
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || 'स्थानीय ब्याकअप तयार गर्न सकिएन');
+  }
+  const filename = res.headers.get('X-Backup-Filename') || `nagarik360_backup_${Date.now()}.json.gz`;
+  const blob = await res.blob();
+  const objectUrl = window.URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = objectUrl;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => window.URL.revokeObjectURL(objectUrl), 1000);
+  return filename;
+}
+
+export async function restoreLocalBackupFile(file: File): Promise<any> {
+  const form = new FormData();
+  form.append('file', file);
+  const res = await fetch(`${getBaseApiUrl()}/api/v1/sync/local-restore`, {
+    method: 'POST',
+    headers: getAuthHeader(true),
+    body: form,
+  });
+  handleUnauthorizedResponse(res);
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || 'स्थानीय ब्याकअप पुनःस्थापना गर्न सकिएन');
+  }
+  return await res.json();
+}
+
+export async function fetchBadgeCounts(todayBs?: string): Promise<{
+  pending_followups: number;
+  open_grievances: number;
+  pending_corrections: number;
+  overdue_cases: number;
+  due_today_followups: number;
+} | null> {
+  try {
+    const params = new URLSearchParams();
+    if (todayBs) params.append('today_bs', todayBs);
+    const res = await fetch(`${getBaseApiUrl()}/api/v1/reports/badge-counts?${params.toString()}`, {
+      headers: getAuthHeader(),
+      signal: AbortSignal.timeout(3500),
+    });
+    handleUnauthorizedResponse(res);
+    if (res.ok) {
+      return await res.json();
+    }
+  } catch {
+    // ignore transient badge polling error
+  }
+  return null;
+}
+
+export async function changeOwnPassword(currentPassword: string, newPassword: string): Promise<any> {
+  const res = await fetch(`${getBaseApiUrl()}/api/v1/auth/change-password`, {
+    method: 'POST',
+    headers: getAuthHeader(),
+    body: JSON.stringify({ current_password: currentPassword, new_password: newPassword }),
+  });
+  handleUnauthorizedResponse(res);
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || 'पासवर्ड परिवर्तन गर्न सकिएन');
+  }
+  return await res.json();
+}
+
+export async function resetOfficerPassword(officerId: string, newPassword: string): Promise<any> {
+  const res = await fetch(`${getBaseApiUrl()}/api/v1/officers/${officerId}/reset-password`, {
+    method: 'POST',
+    headers: getAuthHeader(),
+    body: JSON.stringify({ new_password: newPassword, must_change_password: true }),
+  });
+  handleUnauthorizedResponse(res);
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || 'पासवर्ड रिसेट गर्न सकिएन');
+  }
+  return await res.json();
+}
+
+export async function verifyAuditChain(): Promise<{
+  valid: boolean;
+  verified_count: number;
+  legacy_count: number;
+  broken_at_id?: string | null;
+}> {
+  const res = await fetch(`${getBaseApiUrl()}/api/v1/audit/verify-chain`, {
+    headers: getAuthHeader(),
+  });
+  handleUnauthorizedResponse(res);
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || 'अडिट प्रमाणीकरण गर्न सकिएन');
   }
   return await res.json();
 }

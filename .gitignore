@@ -23,3 +23,9 @@ venv/
 .env.local
 .DS_Store
 Thumbs.db
+
+# Uploaded attachments & sidecar build artifacts
+services/api/uploads/
+services/api/backups/
+services/api/build_sidecar/
+apps/desktop/src-tauri/binaries/
